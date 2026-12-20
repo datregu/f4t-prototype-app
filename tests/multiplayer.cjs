@@ -58,7 +58,7 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
       }
       if (url.origin === appOrigin) {
         const name = url.pathname.replace('/f4t-prototype-app/', '');
-        if (!['index.html', 'chat-v4/index.html', 'bar/index.html', 'app.js', 'free4talk.js', 'jukebox.js', 'fullscreen.js', 'style.css', 'icon.png'].includes(name)) return route.abort();
+        if (!['index.html', 'chat-v4/index.html', 'bar/index.html', 'app.js','avatar.js','appearance.js', 'free4talk.js', 'jukebox.js', 'fullscreen.js', 'style.css', 'icon.png'].includes(name)) return route.abort();
         const types = { '.js': 'application/javascript', '.css': 'text/css', '.html': 'text/html', '.png': 'image/png' };
         return route.fulfill({ contentType: types[path.extname(name)], body: await fs.readFile(path.join(root, name)) });
       }
@@ -70,7 +70,7 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     await alice.locator('.occupancy').getByText('2 visitantes').waitFor();
     await bob.locator('.occupancy').getByText('2 visitantes').waitFor();
     assert.equal(await alice.locator('#chat-send').isEnabled(), true, 'send enabled after handlers are installed');
-    await alice.locator('#chat-note').getByText('Chat listo · v0.10. Escribe y pulsa Enter o Decir.', {exact:true}).waitFor();
+    await alice.locator('#chat-note').getByText('Chat listo · v0.11. Escribe y pulsa Enter o Decir.', {exact:true}).waitFor();
     assert.equal(await alice.locator('.avatar-label').count(), 2);
     assert.equal(await bob.locator('.avatar-label').count(), 2);
     assert.equal(await alice.locator('.avatar-label iframe').count(), 2);
@@ -83,7 +83,7 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     const localX = () => alice.locator('.is-me').evaluate(el => parseFloat(el.style.left));
     const remoteX = () => bob.locator('.avatar-label:not(.is-me)').evaluate(el => parseFloat(el.style.left));
     const start = await localX();
-    await alice.locator('canvas').focus();
+    await alice.locator('#room').focus();
     await page.keyboard.down('d');
     await page.waitForTimeout(500);
     await page.keyboard.up('d');
@@ -161,10 +161,10 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     await page.locator('#chat-input').press('Enter');
     await page.locator('.speech-bubble').getByText('Una prueba en solitario.', {exact:true}).waitFor();
     assert.equal(await page.locator('.avatar-label').count(),1);
-    assert.equal(await page.locator('canvas').getAttribute('width'),'1200');
-    assert.equal(await page.locator('canvas').getAttribute('height'),'850');
-    const canvasBox = await page.locator('canvas').boundingBox();
-    await page.locator('canvas').click({position:{x:canvasBox.width*1040/1200,y:canvasBox.height*740/850}});
+    assert.equal(await page.locator('#room').getAttribute('width'),'1200');
+    assert.equal(await page.locator('#room').getAttribute('height'),'850');
+    const canvasBox = await page.locator('#room').boundingBox();
+    await page.locator('#room').click({position:{x:canvasBox.width*1040/1200,y:canvasBox.height*740/850}});
     await page.waitForFunction(() => {
       const label = document.querySelector('.is-me');
       return label && Math.abs(parseFloat(label.style.left)-1040/1200*100)<0.2

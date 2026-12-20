@@ -6,16 +6,11 @@
   const keys = new Set();
   const heldPointers = new Map();
   const bounds = { left: 110, right: canvas.width - 110, top: 344, bottom: canvas.height - 60 };
-  const player = { x: 600, y: 560, direction: 'down', walking: false, step: 0 };
+  const player = { x: 600, y: 560, direction: 'down', walking: false, step: 0, appearance: window.AvatarAppearance.current };
   const bridge = window.F4T;
   const remotes = new Map();
   const labels = new Map();
   const labelLayer = document.querySelector('#avatar-labels');
-  const palettes = [
-    ['#ce8757', '#b56c47', '#df9b68'], ['#7599b3', '#5a7c97', '#93b4c9'],
-    ['#a78eb6', '#887198', '#c0a6ce'], ['#729478', '#56775d', '#94b398'],
-    ['#cd9d4f', '#ae813d', '#e3b86e'], ['#be8192', '#a06578', '#d69baa'],
-  ];
   let localId = null;
   let lastSent = null;
   let lastSentAt = -Infinity;
@@ -98,6 +93,17 @@
     }
   }
 
+  function sendAppearance(recipients) {
+    bridge.send({app:'el-salon',version:1,type:'APPEARANCE',appearance:player.appearance},recipients);
+  }
+
+  window.addEventListener('pub:appearance-changed',event=>{
+    const appearance=window.PubAvatar.validate(event.detail);
+    if (!appearance) return;
+    player.appearance=appearance;
+    sendAppearance();
+  });
+
   function syncSession() {
     const state = bridge.state;
     if (!state.ready || !state.me) return;
@@ -112,7 +118,7 @@
       if (participant.id !== localId && !remotes.has(participant.id)) {
         const start = spawn(participant.id);
         remotes.set(participant.id, { ...start, targetX: start.x, targetY: start.y,
-          direction: 'down', walking: false, step: 0, updatedAt: 0 });
+          direction: 'down', walking: false, step: 0, updatedAt: 0, appearance: window.PubAvatar.defaults });
       }
       ensureLabel(participant.id);
     }
@@ -126,6 +132,7 @@
     badge.replaceChildren();
     badge.append(document.createElement('span'), 'Conectado a F4T');
     sendPosition();
+    sendAppearance();
     bridge.send({ app: 'el-salon', version: 1, type: 'HELLO' });
   }
 
@@ -134,7 +141,12 @@
     const { from, data } = event.detail;
     const remote = remotes.get(from);
     if (!remote || data.app !== 'el-salon' || data.version !== 1) return;
-    if (data.type === 'HELLO') { sendPosition([from]); return; }
+    if (data.type === 'HELLO') { sendPosition([from]); sendAppearance([from]); return; }
+    if (data.type === 'APPEARANCE') {
+      const appearance=window.PubAvatar.validate(data.appearance);
+      if (appearance) remote.appearance=appearance;
+      return;
+    }
     if (data.type === 'CHAT') {
       const now = performance.now();
       if (typeof data.text !== 'string' || data.text.length > 160
@@ -366,45 +378,8 @@
   }
 
   function drawAvatar(avatar, id, time) {
-    const moving = avatar.walking;
-    const stride = moving ? Math.sin(avatar.step) : 0;
-    const bounce = moving ? Math.abs(stride) * 2 : Math.sin(time / 650) * 0.6;
-    ctx.fillStyle = '#08051090';
-    ctx.beginPath(); ctx.ellipse(avatar.x, avatar.y + 2, 17, 6, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.save();
-    ctx.translate(Math.round(avatar.x), Math.round(avatar.y - bounce));
-    const skin = '#e8b289';
-    const [shirt, sleeve, highlight] = palettes[id === 'local' ? 0 : idHash(id) % palettes.length];
-    const leftFoot = Math.round(stride * 4);
-    // Feet, trousers, arms and a rust colored sweater.
-    rect(-10, -14, 8, 12 + leftFoot, '#3f4b51');
-    rect(2, -14, 8, 12 - leftFoot, '#3f4b51');
-    rect(-12, -4 + leftFoot, 11, 5, '#f1e6ce');
-    rect(2, -4 - leftFoot, 11, 5, '#f1e6ce');
-    rect(-16, -33 - leftFoot / 2, 7, 17, sleeve);
-    rect(9, -33 + leftFoot / 2, 7, 17, sleeve);
-    rect(-16, -20 - leftFoot / 2, 7, 7, skin);
-    rect(9, -20 + leftFoot / 2, 7, 7, skin);
-    rect(-10, -36, 20, 25, shirt);
-    rect(-7, -33, 3, 19, highlight);
-    rect(-4, -40, 8, 8, skin);
-    rect(-12, -61, 24, 23, skin);
-    rect(-15, -54, 4, 10, skin);
-    rect(11, -54, 4, 10, skin);
-    rect(-12, -66, 24, 10, '#564337');
-    rect(-15, -61, 7, 15, '#564337');
-    rect(8, -61, 7, 11, '#564337');
-    rect(-6, -68, 15, 5, '#564337');
-    if (avatar.direction === 'up') {
-      rect(-11, -59, 22, 16, '#564337');
-    } else {
-      const offset = avatar.direction === 'left' ? -4 : avatar.direction === 'right' ? 4 : 0;
-      rect(-6 + offset, -52, 3, 4, '#433e34');
-      rect(4 + offset, -52, 3, 4, '#433e34');
-      rect(-2 + offset, -43, 5, 2, '#ad7256');
-    }
-    ctx.restore();
-    placeLabel(id, avatar);
+    window.PubAvatar.draw(ctx,avatar,time);
+    placeLabel(id,avatar);
   }
 
   function frame(time) {
@@ -457,6 +432,7 @@
   }
 
   window.addEventListener('keydown', event => {
+    if (document.querySelector('#avatar-editor')?.open) return;
     if (event.ctrlKey || event.metaKey || event.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName) || event.target.isContentEditable) return;
     const direction = directionKeys[event.key.toLowerCase()];
     if (!direction) return;
@@ -468,6 +444,7 @@
   });
   function releaseControls() { keys.clear(); heldPointers.clear(); previousTime = null; }
   window.addEventListener('blur', releaseControls);
+  window.addEventListener('pub:avatar-editor-open',()=>{releaseControls();destination=null;player.walking=false;});
   document.addEventListener('visibilitychange', () => { if (document.hidden) releaseControls(); });
   canvas.addEventListener('pointerdown', event => {
     if (event.button !== 0) return;
@@ -516,7 +493,7 @@
     sendChat();
   });
   document.querySelector('#chat-send').disabled = false;
-  document.querySelector('#chat-note').textContent = 'Chat listo · v0.10. Escribe y pulsa Enter o Decir.';
+  document.querySelector('#chat-note').textContent = 'Chat listo · v0.11. Escribe y pulsa Enter o Decir.';
   requestAnimationFrame(frame);
   bridge.connect();
 })();

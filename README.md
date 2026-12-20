@@ -11,6 +11,7 @@ Sirve esta carpeta con `python3 -m http.server 8000` y visita `http://localhost:
 - Cruceta en dispositivos táctiles.
 - Botón ↺ para volver al centro.
 - Campo de chat y Enter o «Decir» para mostrar una frase sobre tu avatar.
+- **Mi avatar** (✎) en la barra superior para cambiar el aspecto.
 - Botón ⛶ de la barra superior para entrar en pantalla completa y «Salir» o Escape para volver.
 
 El avatar permanece dentro de la zona despejada delante de la barra y adapta su dirección y animación al movimiento. Los gráficos se dibujan en el código y se utilizan fuentes del sistema.
@@ -37,7 +38,7 @@ El endpoint local sirve para pruebas desde este ordenador. La carga en F4T depen
 
 ## GitHub Pages
 
-1. Sube `index.html`, `style.css`, `app.js`, `free4talk.js`, `jukebox.js`, `fullscreen.js`, `icon.png` y `.nojekyll` a la raíz del repositorio `datregu/f4t-prototype-app`. No subas el ZIP: extrae sus archivos primero.
+1. Sube `index.html`, `style.css`, `app.js`, `avatar.js`, `appearance.js`, `free4talk.js`, `jukebox.js`, `fullscreen.js`, `icon.png` y `.nojekyll` a la raíz del repositorio `datregu/f4t-prototype-app`. No subas el ZIP: extrae sus archivos primero.
 2. En Settings → Pages, elige Deploy from a branch, rama `main`, carpeta `/ (root)` y guarda. La disponibilidad de Pages en repositorios privados depende del plan de GitHub; la publicación oficial en F4T exige un repositorio público.
 3. Espera a que GitHub indique que la página está publicada y abre `https://datregu.github.io/f4t-prototype-app/`.
 4. En el modo desarrollador de F4T, añade la app con el endpoint `https://datregu.github.io/f4t-prototype-app`.
@@ -46,7 +47,7 @@ Los recursos usan rutas relativas, compatibles con el subdirectorio de GitHub Pa
 
 ### Prueba de carga de la versión del chat
 
-El endpoint `https://datregu.github.io/f4t-prototype-app/chat-v4` ofrece otra ruta de entrada para descartar que el navegador conserve el HTML anterior. Esta ruta también sirve la versión actual del bar; debe mostrar `v0.10` junto al nombre de la habitación y «Chat listo · v0.10» bajo el campo antes de enviar. El botón permanece deshabilitado hasta instalar los eventos de envío. Esta entrada utiliza los mismos JavaScript y CSS de la raíz, con rutas relativas y versión de recurso `v=10`.
+El endpoint `https://datregu.github.io/f4t-prototype-app/chat-v4` ofrece otra ruta de entrada para descartar que el navegador conserve el HTML anterior. Esta ruta también sirve la versión actual del bar; debe mostrar `v0.11` junto al nombre de la habitación y «Chat listo · v0.11» bajo el campo antes de enviar. El botón permanece deshabilitado hasta instalar los eventos de envío. Esta entrada utiliza los mismos JavaScript y CSS de la raíz, con rutas relativas y versión de recurso `v=11`.
 
 ## El bar
 
@@ -102,9 +103,25 @@ Dentro de F4T, el pub ocupa automáticamente el 100% del ancho y el alto de su i
 
 Referencia: [Fullscreen API](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API).
 
+## Mi avatar · UC-001 (SDD)
+
+La especificación del caso de uso y sus criterios están en [specs/001-avatar-appearance/spec.md](specs/001-avatar-appearance/spec.md), con [plan](specs/001-avatar-appearance/plan.md), [tareas](specs/001-avatar-appearance/tasks.md) y [evidencias](specs/001-avatar-appearance/verification.md).
+
+1. Abre **Mi avatar** desde la barra del pub.
+2. Elige entre tres peinados, seis colores de pelo, seis tonos de piel, tres camisetas con seis colores, vestido gótico, tres zapatillas, gafas rectangulares o redondas y barba o perilla. Todas las combinaciones están disponibles.
+3. Gira la vista previa o activa **Ver andando**. El personaje de la sala no cambia hasta guardar.
+4. Pulsa **Guardar aspecto** para aplicarlo, guardarlo en el dispositivo y compartirlo en la sesión. Cancelar o Escape descartan el borrador.
+5. En **Lleva tu aspecto a otro dispositivo**, usa Exportar/Copiar o pega un código e impórtalo. Importar carga un borrador; guarda para aplicarlo.
+
+Sólo se guarda la configuración visual, con esquema `version:1`, en `f4t-pub.avatar.v1`. No se guarda ningún ID, nombre o historial de F4T. El navegador puede separar el almacenamiento dentro de F4T del usado al abrir GitHub Pages directamente. El código portable permite trasladar el diseño entre contextos y dispositivos.
+
+Si el navegador bloquea el almacenamiento o no hay espacio, el aspecto se aplica en la sesión y el editor avisa de que hay que exportarlo para conservarlo. Los datos dañados o incompatibles se sustituyen en memoria por el aspecto inicial; no bloquean la app.
+
+La sala y la vista previa usan el mismo dibujante (`avatar.js`). Los mensajes `APPEARANCE` comparten sólo el diseño confirmado, validado contra el catálogo y atribuido al `from` de F4T. Se envían al guardar, inicializar la sesión o responder a quien se incorpora; no se incluyen en cada actualización de movimiento.
+
 ## Verificación
 
-`node --check app.js`, `node --check free4talk.js` y `node --check jukebox.js` y `node --check fullscreen.js` comprueban la sintaxis.
+`node --check app.js`, `node --check free4talk.js` y `node --check jukebox.js` y `node --check fullscreen.js`, `node --check avatar.js` y `node --check appearance.js` comprueban la sintaxis.
 
 La prueba `tests/multiplayer.cjs` utiliza Playwright y Chromium para simular el padre de F4T con dos participantes y perfiles, dentro de iframes con `sandbox="allow-scripts allow-same-origin"` sin `allow-forms`. Comprueba envío con Enter y botón, nombres, sincronización, incorporación tras recarga, 14 avatares en la sala ampliada, clics en las zonas nuevas, regreso al centro, salida, texto literal, expiración del globo, teclado al escribir y vista móvil. No accede a salas ni cuentas reales.
 
@@ -116,6 +133,8 @@ NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/multiplayer.cjs
 APP_ENTRY=bar/index.html NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/multiplayer.cjs
 NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/jukebox.cjs
 NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/fullscreen.cjs
+node tests/avatar-model.cjs
+NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/appearance.cjs
 ```
 
 Usa `/usr/bin/chromium` por defecto; puedes indicar otro ejecutable mediante `CHROME_PATH`. La comprobación final con dos personas dentro de una sala real de F4T sigue siendo necesaria.
@@ -125,3 +144,5 @@ La prueba `tests/jukebox.cjs` simula la API oficial de YouTube y dos participant
 Se ha comprobado además la carga del reproductor real y la reproducción de un vídeo de prueba desde localhost. La integración con dos personas reales dentro de F4T debe verificarse en la sala.
 
 La prueba `tests/fullscreen.cjs` usa la Fullscreen API real de Chromium dentro de un iframe permitido y verifica el ajuste automático a un iframe sin permiso de fullscreen, incluyendo tamaños de 1200 × 700, 840 × 600 y 640 × 900. Comprueba salida con botón y Escape, foco, restauración del desplazamiento, rechazo de la API, chat, redimensionado, dimensiones de TV, minimizado y controles táctiles. La prueba de jukebox verifica que entrar y salir no recrea el reproductor ni cambia el sonido local.
+
+`tests/avatar-model.cjs` comprueba catálogo, esquema, persistencia, corrupción y códigos portables. `tests/appearance.cjs` utiliza tres contextos de navegador aislados para verificar borrador, guardar/cancelar, persistencia tras recarga, importación entre dispositivos, aspecto remoto y nuevas incorporaciones, cambios de ID temporal, errores de almacenamiento, copia manual, móvil y Escape con el editor en pantalla completa.

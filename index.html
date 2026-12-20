@@ -5,12 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#100c19" />
     <title>F4T Pub · F4T</title>
-    <link rel="stylesheet" href="./style.css?v=10" />
+    <link rel="stylesheet" href="./style.css?v=11" />
     <link rel="icon" type="image/png" href="./icon.png" />
-    <script src="./free4talk.js?v=10" defer></script>
-    <script src="./app.js?v=10" defer></script>
-    <script src="./jukebox.js?v=10" defer></script>
-    <script src="./fullscreen.js?v=10" defer></script>
+    <script src="./free4talk.js?v=11" defer></script>
+    <script src="./avatar.js?v=11" defer></script>
+    <script src="./appearance.js?v=11" defer></script>
+    <script src="./app.js?v=11" defer></script>
+    <script src="./jukebox.js?v=11" defer></script>
+    <script src="./fullscreen.js?v=11" defer></script>
   </head>
   <body>
     <main id="pub-app">
@@ -24,7 +26,7 @@
         <p>Un bar al final de la ciudad. Siempre queda sitio para una conversación.</p>
       </section>
       <section class="room-card" aria-label="Habitación interactiva">
-        <div class="room-toolbar"><div><span class="live-dot"></span><strong>F4T Pub</strong><span class="room-number">v0.10</span><span id="view-status" class="view-status" role="status" hidden></span></div><div class="room-actions"><span class="occupancy">1 visitante</span><button id="fullscreen-toggle" class="pub-button secondary fullscreen-button" type="button" aria-pressed="false" title="Entrar en pantalla completa"><span aria-hidden="true">⛶</span><span class="fullscreen-label">Pantalla completa</span></button></div></div>
+        <div class="room-toolbar"><div><span class="live-dot"></span><strong>F4T Pub</strong><span class="room-number">v0.11</span><span id="view-status" class="view-status" role="status" hidden></span></div><div class="room-actions"><span class="occupancy">1 visitante</span><button id="avatar-open" class="pub-button secondary avatar-button" type="button" aria-haspopup="dialog" aria-controls="avatar-editor" title="Cambiar mi aspecto"><span aria-hidden="true">✎</span><span class="avatar-button-label">Mi avatar</span></button><button id="fullscreen-toggle" class="pub-button secondary fullscreen-button" type="button" aria-pressed="false" title="Entrar en pantalla completa"><span aria-hidden="true">⛶</span><span class="fullscreen-label">Pantalla completa</span></button></div></div>
         <div class="scene">
           <div class="stage-viewport">
           <div class="room-stage">
@@ -50,7 +52,7 @@
           <input id="chat-input" name="message" maxlength="160" placeholder="Di algo. La noche es larga…" aria-describedby="chat-note" autocomplete="off" enterkeyhint="send" />
           <button id="chat-send" type="button" disabled>Decir <span aria-hidden="true">↵</span></button>
         </div>
-        <p id="chat-note" class="chat-note" role="status">Cargando chat v0.10…</p>
+        <p id="chat-note" class="chat-note" role="status">Cargando chat v0.11…</p>
       </section>
       <section id="jukebox" class="jukebox" aria-labelledby="jukebox-title">
         <div class="jukebox-heading"><div><p class="eyebrow">LA BANDA SONORA DE LA NOCHE</p><h2 id="jukebox-title">Una canción para el pub.</h2></div><span class="jukebox-badge">♫ JUKEBOX / 01</span></div>
@@ -67,6 +69,25 @@
         <p>Buenas conversaciones, hasta que amanezca.</p>
       </footer>
       <div class="touch-controls" aria-label="Controles de movimiento"><button data-direction="up" aria-label="Arriba">↑</button><div><button data-direction="left" aria-label="Izquierda">←</button><button data-direction="down" aria-label="Abajo">↓</button><button data-direction="right" aria-label="Derecha">→</button></div></div>
+      <p id="avatar-announcement" class="sr-only" role="status"></p>
+      <dialog id="avatar-editor" class="avatar-dialog" aria-labelledby="avatar-title" aria-describedby="avatar-description">
+        <div class="avatar-editor-heading"><div><p class="eyebrow">TU RINCÓN DEL ESPEJO</p><h2 id="avatar-title">Hazlo tuyo.</h2><p id="avatar-description">Prueba un estilo. Guarda cuando te represente.</p></div><button id="avatar-close" class="avatar-close" type="button" aria-label="Cerrar editor sin aplicar cambios">×</button></div>
+        <div class="avatar-editor-body">
+          <aside class="avatar-preview-panel" aria-label="Vista previa del avatar"><canvas id="avatar-preview" width="240" height="280" role="img" aria-label="Vista previa de tu aspecto"></canvas><div class="avatar-preview-controls"><p>VISTA PREVIA</p><div class="avatar-directions" role="group" aria-label="Girar vista previa"><button type="button" data-preview-direction="down" aria-pressed="true">Frente</button><button type="button" data-preview-direction="up" aria-pressed="false">Espalda</button><button type="button" data-preview-direction="left" aria-pressed="false">Izquierda</button><button type="button" data-preview-direction="right" aria-pressed="false">Derecha</button></div><label class="avatar-walk"><input id="avatar-walk" type="checkbox" /> Ver andando</label><p class="avatar-preview-caption">El mismo monigote que verás en el pub.</p></div></aside>
+          <div class="avatar-fields">
+            <fieldset><legend>Tono de piel</legend><div class="avatar-options swatches" data-avatar-options="skin"></div></fieldset>
+            <fieldset><legend>Peinado</legend><div class="avatar-options" data-avatar-options="hair"></div></fieldset>
+            <fieldset><legend>Color de pelo</legend><div class="avatar-options swatches" data-avatar-options="hairColor"></div></fieldset>
+            <fieldset><legend>Ropa</legend><div class="avatar-options" data-avatar-options="outfit"></div></fieldset>
+            <div id="avatar-shirt-fields"><fieldset><legend>Camiseta</legend><div class="avatar-options" data-avatar-options="shirt"></div></fieldset><fieldset><legend>Color de camiseta</legend><div class="avatar-options swatches" data-avatar-options="shirtColor"></div></fieldset></div>
+            <fieldset><legend>Zapatillas</legend><div class="avatar-options" data-avatar-options="shoes"></div></fieldset>
+            <fieldset><legend>Gafas</legend><div class="avatar-options" data-avatar-options="glasses"></div></fieldset>
+            <fieldset><legend>Barba y perilla</legend><div class="avatar-options" data-avatar-options="facialHair"></div><p class="avatar-field-note">Siguen el color de tu pelo.</p></fieldset>
+            <details class="avatar-transfer"><summary>Lleva tu aspecto a otro dispositivo</summary><p>El código contiene sólo tu diseño. Importar carga una vista previa; guarda para aplicarla.</p><label for="avatar-code">Código de apariencia</label><textarea id="avatar-code" rows="3" maxlength="2048" placeholder="F4TPUB1:…" spellcheck="false" autocomplete="off"></textarea><div class="avatar-transfer-actions"><button id="avatar-export" class="pub-button secondary" type="button">Exportar</button><button id="avatar-copy" class="pub-button secondary" type="button">Copiar</button><button id="avatar-import" class="pub-button secondary" type="button">Importar</button></div></details>
+          </div>
+        </div>
+        <div class="avatar-editor-footer"><p id="avatar-status" role="status">Tu aspecto se guarda en este navegador.</p><div><button id="avatar-reset" class="pub-button secondary" type="button">Restablecer</button><button id="avatar-cancel" class="pub-button secondary" type="button">Cancelar</button><button id="avatar-save" class="pub-button" type="button">Guardar aspecto</button></div></div>
+      </dialog>
     </main>
   </body>
 </html>

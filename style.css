@@ -27,6 +27,8 @@ h1 { font-family: system-ui, sans-serif; font-weight: 500; font-size: clamp(25px
 .fullscreen-button > span:first-child { font-size: 17px; line-height: 1; }
 .view-status { color: #a9d8d6; font-size: 8px; }
 .view-status[hidden] { display: none; }
+.avatar-button { padding: 6px 9px; gap: 6px; font-size: 9px; }
+.avatar-button > span:first-child { font-size: 16px; }
 .pub-tv { position: absolute; top: 6.35%; left: 50%; width: 25%; height: 27%; min-width: 210px; min-height: 234px; z-index: 4; display: flex; flex-direction: column; border: 5px solid #100c19; outline: 1px solid #82658e; background: #080710; box-shadow: 0 0 0 4px #24192f, 0 10px 24px #00000070, 0 0 22px #75d7dc17; }
 .tv-header { flex: 0 0 24px; display: flex; justify-content: space-between; align-items: center; padding: 0 9px; background: #2b1c34; color: #b7a3c4; font-size: 7px; letter-spacing: 1px; }
 .tv-brand { color: #f3bddb; font-weight: bold; }
@@ -155,4 +157,62 @@ main.is-immersive { position: fixed; inset: 0; z-index: 100; max-width: none; wi
   .is-immersive .room-number { display: none; }
   .is-immersive .room-toolbar > div { gap: 7px; }
   .is-immersive .view-status { font-size: 7px; }
+}
+
+.avatar-dialog { position: fixed; inset: 0; width: min(880px, calc(100% - 28px)); max-width: calc(100% - 28px); max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); margin: auto; padding: 0; border: 1px solid #bc749f; color: #eadff0; background: #1b1424; box-shadow: 0 25px 100px #000000aa; }
+.avatar-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+.avatar-dialog::backdrop { background: #080710b8; backdrop-filter: blur(3px); }
+.avatar-editor-heading { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; padding: 22px 24px 18px; border-bottom: 1px solid #513249; background: #281a30; }
+.avatar-editor-heading .eyebrow { font-size: 8px; margin: 0 0 10px; }
+.avatar-editor-heading h2 { font: 500 30px/1.1 system-ui, sans-serif; letter-spacing: -.8px; margin: 0; }
+#avatar-description { color: #c4a8cc; font-size: 10px; line-height: 1.7; margin: 10px 0 0; }
+.avatar-close { border: 1px solid #78547d; color: #f1cbe4; background: #35203e; width: 34px; height: 34px; font-size: 24px; cursor: pointer; }
+.avatar-editor-body { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; gap: 24px; padding: 22px 24px; overflow: auto; overscroll-behavior: contain; }
+.avatar-preview-panel { position: sticky; top: 0; border: 1px solid #5f446a; background: #171121; }
+#avatar-preview { width: 100%; height: auto; image-rendering: pixelated; cursor: default; }
+.avatar-preview-controls { padding: 13px 10px; border-top: 1px solid #4d3355; }
+.avatar-preview-controls > p:first-child { font-size: 8px; letter-spacing: 2px; color: #acd7d2; margin: 0 0 12px; }
+.avatar-directions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.avatar-directions button { min-height: 32px; border: 1px solid #644870; border-radius: 2px; background: #241a30; color: #d7bcdf; font-size: 9px; cursor: pointer; }
+.avatar-directions button[aria-pressed="true"] { border-color: #e4a0c4; background: #51304b; color: #ffe4f2; }
+.avatar-walk { display: flex; align-items: center; gap: 7px; color: #cdb3d4; font-size: 10px; margin-top: 12px; }
+.avatar-walk input { accent-color: #db91ba; }
+.avatar-preview-caption { font-size: 8px; line-height: 1.6; color: #ab92b6; margin-bottom: 0; }
+.avatar-fields { min-width: 0; }
+.avatar-fields fieldset { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
+.avatar-fields legend { font-size: 10px; color: #e3b1cf; margin-bottom: 10px; padding: 0; }
+.avatar-options { display: flex; gap: 7px; flex-wrap: wrap; }
+.avatar-option { border: 1px solid #705075; border-radius: 3px; padding: 10px 13px; min-height: 40px; background: #231a2d; color: #d9c0df; cursor: pointer; font-size: 10px; }
+.avatar-option:hover { border-color: #c38aad; background: #39233d; }
+.avatar-option[aria-pressed="true"] { border-color: #f1b1cf; background: #643b55; color: #ffecf6; box-shadow: inset 0 0 0 1px #f1b1cf44; }
+.avatar-swatch { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 58px; padding: 7px 5px; font-size: 8px; }
+.avatar-swatch::before { content: ''; width: 27px; height: 23px; display: block; border: 1px solid #ffffff44; background: var(--swatch); }
+.avatar-field-note { color: #ad94b8; font-size: 9px; line-height: 1.6; }
+#avatar-shirt-fields[hidden] { display: none; }
+.avatar-transfer { border: 1px solid #5d4268; padding: 12px; background: #15111f; }
+.avatar-transfer summary { color: #b2d8d8; font-size: 10px; cursor: pointer; line-height: 1.6; }
+.avatar-transfer p { font-size: 9px; color: #bba2c5; line-height: 1.8; }
+.avatar-transfer label { display: block; color: #d7b6d3; font-size: 9px; margin: 14px 0 8px; }
+#avatar-code { width: 100%; resize: vertical; min-height: 78px; max-height: 170px; border: 1px solid #74537c; padding: 10px; background: #100d18; color: #d9c8e5; font: 10px/1.7 monospace; overflow-wrap: anywhere; }
+.avatar-transfer-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+.avatar-editor-footer { padding: 13px 24px 18px; border-top: 1px solid #513249; background: #26192d; }
+#avatar-status { margin: 0 0 11px; color: #c7abc9; font-size: 9px; line-height: 1.7; }
+.avatar-editor-footer > div { display: flex; gap: 9px; justify-content: flex-end; flex-wrap: wrap; }
+#avatar-save { background: #8d4a6b; border-color: #ec9bc4; }
+@media (max-width: 600px) {
+  .avatar-button-label { display: none; }
+  .avatar-button { width: 30px; min-height: 30px; padding: 5px; }
+  .avatar-dialog { width: calc(100% - 12px); max-width: calc(100% - 12px); max-height: calc(100dvh - 12px); }
+  .avatar-editor-heading { padding: 15px 13px; }
+  .avatar-editor-heading h2 { font-size: 25px; }
+  .avatar-editor-body { display: block; padding: 12px; }
+  .avatar-preview-panel { display: grid; grid-template-columns: 110px 1fr; top: -12px; z-index: 1; margin: -1px 0 18px; box-shadow: 0 8px 15px #110c1b88; }
+  #avatar-preview { align-self: center; }
+  .avatar-preview-controls { border-top: 0; padding: 10px; }
+  .avatar-preview-caption { display: none; }
+  .avatar-fields fieldset { margin-bottom: 18px; }
+  .avatar-option { min-height: 42px; }
+  .avatar-editor-footer { padding: 10px 12px 12px; }
+  .avatar-editor-footer > div { gap: 6px; }
+  .avatar-editor-footer .pub-button { font-size: 9px; padding: 8px 10px; }
 }

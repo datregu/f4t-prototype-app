@@ -1,0 +1,45 @@
+# TODO · F4T Pub
+
+## Objetivo
+
+Crear un lugar donde estar con otras personas: una sala social con avatares, conversación y actividades compartidas, inspirada en Habbo y VRChat y adaptada a las posibilidades de Free4Talk.
+
+F4T aporta la voz y los participantes. F4T Pub aporta el espacio, la personalidad y los motivos para quedarse.
+
+La experiencia que buscamos: entrar, reconocer a tus amigos, sentarte con ellos y encontrar algo que hacer juntos.
+
+## Primera prioridad: dar vida a los avatares
+
+- [ ] **Sentarse en taburetes y sofás.** Poder acercarse a alguien, compartir mesa o sentarse a ver la TV. Los muebles deben tener una función.
+- [x] **Personalizar el avatar.** Pelo, ropa, piel y accesorios, con vista previa, guardado local y exportación/importación. Implementado como [UC-001 con SDD](specs/001-avatar-appearance/spec.md).
+- [ ] **Gestos y estados.** Saludar, aplaudir, bailar, mostrar «quiero hablar» o ponerse ausente, sin interrumpir la conversación por voz.
+
+## Segunda prioridad: actividades compartidas
+
+- [ ] **Cola de la jukebox.** Proponer vídeos, consultar qué viene después y votar para saltar uno.
+- [ ] **Primera mesa de actividad.** Empezar con tarjetas de preguntas: una persona activa una tarjeta y todos debaten por voz. Orientada a practicar idiomas.
+- [ ] **Más mesas con actividades.** Añadir trivia e historias encadenadas. Acercarse a una mesa y pulsar para participar.
+
+## Herramientas para reuniones
+
+- [ ] **Herramientas para el anfitrión.** Poner un tema a la reunión, mostrar una bienvenida, iniciar actividades y decidir quién controla la TV.
+- [ ] **Continuidad de la sesión.** Recuperar el estado al reconectar y gestionar la salida del anfitrión. Trabajar esta parte antes de depender de la app para reuniones habituales.
+
+## Identidad de la sala
+
+- [ ] **Decoración compartida.** Permitir al anfitrión elegir distribución, iluminación y algunos muebles para personalizar la reunión.
+- [ ] **Zonas reconocibles.** Organizar la barra para charlar, los sofás para ver la TV y las mesas para actividades.
+
+## Límites de diseño
+
+- Las zonas son visuales: la integración actual de F4T no permite separar el audio por proximidad.
+- Guardar una apariencia local no equivale a disponer de una cuenta permanente de F4T.
+- La continuidad y la persistencia de una sala necesitan un diseño explícito; no debemos asumir que F4T transfiere automáticamente el rol de anfitrión.
+
+## Orden propuesto
+
+1. Sentarse, personalizar el avatar y usar gestos.
+2. Cola de vídeos y primera mesa de preguntas.
+3. Ampliar actividades, herramientas del anfitrión y decoración según las pruebas con usuarios.
+
+La recuperación de sesiones y la salida del anfitrión se deben abordar en paralelo al crecimiento de las funciones compartidas.

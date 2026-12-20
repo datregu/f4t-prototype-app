@@ -79,7 +79,7 @@ async function eventually(check, message) {
       if(url.origin==='https://www.free4talk.com'&&url.pathname==='/external-app-client.html')return route.fulfill({contentType:'text/html',body:'<body style="margin:0;background:transparent;color:#eedcf6;text-align:center;font:12px/22px sans-serif">'+(url.searchParams.get('id')==='alice'?'Alice':'Bob')+'</body>'});
       if(url.origin===origin){
         const name=url.pathname.replace('/f4t-prototype-app/','');
-        if(!['index.html','bar/index.html','app.js','jukebox.js', 'fullscreen.js','free4talk.js','style.css','icon.png'].includes(name))return route.abort();
+        if(!['index.html','bar/index.html','app.js','avatar.js','appearance.js','jukebox.js', 'fullscreen.js','free4talk.js','style.css','icon.png'].includes(name))return route.abort();
         const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png'};
         return route.fulfill({contentType:types[path.extname(name)],body:await fs.readFile(path.join(root,name))});
       }
@@ -114,6 +114,12 @@ async function eventually(check, message) {
     assert.equal(await aliceFrame.evaluate(()=>__yt.muted),true,'other participant starts muted');
     await alice.locator('#media-sound').click();
     assert.equal(await aliceFrame.evaluate(()=>__yt.muted),false);
+    await bobFrame.evaluate(()=>{window.__beforeAvatarPlayer=__yt;window.__beforeAvatarFrame=__yt.getIframe();window.__beforeAvatarTime=__yt.getCurrentTime();});
+    await bob.locator('#avatar-open').click();
+    await bob.locator('[data-avatar-field="hair"][data-avatar-value="long"]').click();
+    await bob.locator('#avatar-save').click();
+    assert.equal(await bobFrame.evaluate(()=>__yt===__beforeAvatarPlayer&&__yt.getIframe()===__beforeAvatarFrame&&__yt.getCurrentTime()>=__beforeAvatarTime),true,'changing appearance preserves playback and iframe');
+    assert.equal(await bobFrame.evaluate(()=>__yt.muted),false,'changing appearance preserves local sound');
     await bobFrame.evaluate(()=>{window.__beforeFullscreenPlayer=__yt;window.__beforeFullscreenFrame=__yt.getIframe();});
     await bob.locator('#fullscreen-toggle').click();
     await bob.locator('#pub-app[data-view-mode="native"]').waitFor();
