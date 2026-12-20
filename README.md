@@ -47,7 +47,7 @@ Los recursos usan rutas relativas, compatibles con el subdirectorio de GitHub Pa
 
 ### Prueba de carga de la versión del chat
 
-El endpoint `https://datregu.github.io/f4t-prototype-app/chat-v4` ofrece otra ruta de entrada para descartar que el navegador conserve el HTML anterior. Esta ruta también sirve la versión actual del bar; debe mostrar `v0.12` junto al nombre de la habitación y «Chat listo · v0.12» bajo el campo antes de enviar. El botón permanece deshabilitado hasta instalar los eventos de envío. Esta entrada utiliza los mismos JavaScript y CSS de la raíz, con rutas relativas y versión de recurso `v=12`.
+El endpoint `https://datregu.github.io/f4t-prototype-app/chat-v4` ofrece otra ruta de entrada para descartar que el navegador conserve el HTML anterior. Esta ruta también sirve la versión actual del bar; debe mostrar `v0.13` junto al nombre de la habitación y «Chat listo · v0.13» bajo el campo antes de enviar. El botón permanece deshabilitado hasta instalar los eventos de envío. Esta entrada utiliza los mismos JavaScript y CSS de la raíz, con rutas relativas y versión de recurso `v=13`.
 
 ## El bar
 
@@ -156,3 +156,13 @@ La ocupación es temporal. El OWNER coordina mensajes `SEAT_HELLO`, `SEAT_REQUES
 Si una petición no recibe respuesta durante cinco segundos, la app informa y resincroniza antes de admitir otra. «Sincronizar asientos» permite reintentar. Si sale el OWNER, los avatares vuelven al suelo y pueden caminar; hay que reabrir la sesión de la app para volver a sentarse. Todos deben usar una versión compatible. En vista previa local la propia app coordina un único avatar, sin backend adicional.
 
 Pruebas de asientos: `node tests/seating-model.cjs` y `NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/seating.cjs` (Playwright y Chromium en el entorno de desarrollo). El segundo comando usa tres contextos independientes y un padre F4T simulado, sin conexiones externas. Las pruebas de jukebox también comprueban que sentarse y levantarse preservan el reproductor, el avance del vídeo y el sonido local. La validación con dos usuarios reales en Free4Talk sigue pendiente; v0.12 se publica para permitir esa prueba.
+
+### Acciones del propio avatar (v0.13)
+
+Haz clic o toca el cuerpo de tu avatar para abrir tres acciones: 👋 Saludar, 💃 Bailar y 💤 Ausente. También puedes enfocar «Acciones de mi avatar» con Tab, abrir con Enter/Espacio y recorrer los botones con Tab. Escape cierra el menú antes de salir de pantalla completa; tocar fuera o elegir una acción también lo cierra. El botón «Mi avatar» de la barra sigue abriendo el editor de aspecto y queda fuera de este menú.
+
+El saludo dura tres segundos y admite una activación por segundo. Bailar inicia o detiene el baile y se cancela al ordenar caminar, reiniciar posición o elegir asiento. Desde una plaza, primero solicita levantarse y espera su liberación confirmada. Ausente se activa y quita manualmente: caminar, saludar o bailar no lo desactivan y no cambia tu voz ni el sonido de la TV. Se pueden combinar ausencia, baile y saludo.
+
+Los estados se comparten solo entre participantes de la app; un nuevo participante recibe baile y ausencia vigentes sin repetir saludos pasados. Recargar inicia tus acciones desactivadas; no se guardan en el navegador ni en los códigos de aspecto. Los mensajes `AVATAR_ACTION_HELLO` y `AVATAR_ACTION_STATE` usan el remitente, revisiones e intercambio correlacionado para descartar duplicados y estados antiguos. No dependen del OWNER para los gestos individuales. Con movimiento reducido se muestran indicadores estáticos equivalentes.
+
+Pruebas de acciones: `node tests/avatar-actions-model.cjs`, `NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/avatar-actions.cjs` y `NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/avatar-actions-render.cjs`. La integración usa tres navegadores independientes y un padre F4T simulado; las capturas y resultados se encuentran en `openspec/changes/avatar-action-menu/verification.md`. La prueba real en la sala queda para después de publicar v0.13.

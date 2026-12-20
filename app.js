@@ -24,6 +24,7 @@
 
   let approaching = null;
   let afterStanding = null;
+  let pendingDance = false;
   const seatLayer = document.querySelector('#seat-controls');
   const seatStatus = document.querySelector('#seat-status');
   const standButton = document.querySelector('#stand-up');
@@ -36,7 +37,87 @@
   });
   window.pubSeating = seating;
 
+  const actions = window.PubAvatarActions.create({
+    embedded:bridge.embedded, send:(data,to)=>bridge.send(data,to),
+    onStatus:text=>{document.querySelector('#avatar-action-status').textContent=text;},
+  });
+  window.pubAvatarActions=actions;
+  const actionTrigger=document.querySelector('#avatar-action-trigger');
+  const actionMenu=document.querySelector('#avatar-action-menu');
+  const touchControls=document.querySelector('.touch-controls');
+  let touchShift=0;
+
+  function closeActions(restoreFocus=false){
+    actionMenu.hidden=true;actionTrigger.setAttribute('aria-expanded','false');
+    if(restoreFocus)actionTrigger.focus({preventScroll:true});
+  }
+  function updateActionMenu(){
+    const current=actions.get();
+    for(const [name,active] of [['dance',current.dancing],['away',current.away]]){
+      const button=actionMenu.querySelector(`[data-avatar-action="${name}"]`);
+      button.setAttribute('aria-pressed',String(active));
+      button.querySelector('span:last-child').textContent=name==='dance'?(active?'Dejar de bailar':'Bailar'):(active?'Volver':'Ausente');
+    }
+  }
+  function positionActions(){
+    const box=canvas.getBoundingClientRect();
+    const scale=box.width/canvas.width;
+    actionTrigger.style.left=`${player.x/12}%`;
+    actionTrigger.style.top=`${(player.y-73)/8.5}%`;
+    actionTrigger.style.width=`${Math.max(24,Math.min(44,46*scale))}px`;
+    actionTrigger.style.height=`${Math.max(24,80*scale)}px`;
+    // Keep the touch pad usable without covering the avatar's action target.
+    const pad=touchControls.getBoundingClientRect();
+    const trigger=actionTrigger.getBoundingClientRect();
+    const baseLeft=pad.left-touchShift,baseRight=pad.right-touchShift;
+    const overlaps=pad.width>0&&trigger.right>baseLeft&&trigger.left<baseRight&&trigger.bottom>pad.top&&trigger.top<pad.bottom;
+    touchShift=overlaps?Math.min(140,Math.max(0,innerWidth-baseRight-8)):0;
+    touchControls.style.transform=touchShift?`translateX(${touchShift}px)`:'';
+    if(actionMenu.hidden)return;
+    const root=document.querySelector('#pub-app').getBoundingClientRect();
+    const anchor=actionTrigger.getBoundingClientRect();
+    const panel=actionMenu.getBoundingClientRect();
+    const left=Math.max(8,root.left+8),right=Math.min(innerWidth,root.right)-8;
+    const top=Math.max(8,root.top+8),bottom=Math.min(innerHeight,root.bottom)-8;
+    const x=Math.max(left,Math.min(right-panel.width,anchor.x+anchor.width/2-panel.width/2));
+    const preferred=anchor.top-panel.height-10;
+    const y=Math.max(top,Math.min(bottom-panel.height,preferred>=top?preferred:anchor.bottom+10));
+    actionMenu.style.left=`${x}px`;actionMenu.style.top=`${y}px`;
+  }
+  actionTrigger.addEventListener('pointerdown',event=>event.stopPropagation());
+  actionTrigger.addEventListener('click',()=>{
+    if(!actionMenu.hidden){closeActions(true);return;}
+    releaseControls();destination=null;approaching=null;
+    updateActionMenu();actionMenu.hidden=false;actionTrigger.setAttribute('aria-expanded','true');
+    positionActions();actionMenu.querySelector('button').focus({preventScroll:true});
+  });
+  actionMenu.addEventListener('click',event=>{
+    const button=event.target.closest('[data-avatar-action]');if(!button)return;
+    const action=button.dataset.avatarAction;
+    if(action==='dance'&&!actions.get().dancing){
+      const seatState=seating.view();
+      const needsRelease=Boolean(player.seat||seatState.pending||(!seatState.ready&&seatState.owner&&seatState.epoch));
+      pendingDance=true;
+      moveAfterStanding(()=>{
+        const state=seating.view();
+        if(pendingDance&&!player.seat&&!state.pending&&(!needsRelease||state.ready))actions.choose('dance');
+        pendingDance=false;
+      },true);
+    }else actions.choose(action);
+    closeActions(true);
+  });
+  document.addEventListener('pointerdown',event=>{
+    if(!actionMenu.hidden&&!actionMenu.contains(event.target)&&!actionTrigger.contains(event.target))closeActions();
+  });
+  document.addEventListener('keydown',event=>{
+    if(actionMenu.hidden)return;
+    if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();closeActions(true);}
+    else if(directionKeys[event.key.toLowerCase()])event.stopImmediatePropagation();
+  },true);
+  window.addEventListener('f4t:display',event=>{if(event.detail==='MINIMIZED')closeActions();});
+
   function updateSeats(state) {
+    if(!state.owner||!state.ready){pendingDance=false;}
     for (const [id,avatar] of [[localId || 'local',player],...remotes]) {
       const seat = seating.seatOf(id);
       if (avatar.seat && !seat) {
@@ -44,7 +125,7 @@
       }
       avatar.seat = seat || null;
       if (seat) Object.assign(avatar,{x:seat.x,y:seat.y,targetX:seat.x,targetY:seat.y,direction:'down',walking:false});
-      if (id === (localId || 'local') && seat) destination = null;
+      if (id === (localId || 'local') && seat) {destination = null;actions.stopDance();}
     }
     for (const [id,button] of seatButtons) {
       const occupant = state.seats[id];
@@ -60,7 +141,8 @@
       const action=afterStanding; afterStanding=null; action();
     }
   }
-  function moveAfterStanding(action) {
+  function moveAfterStanding(action,forDance=false) {
+    if(!forDance){pendingDance=false;actions.stopDance();}
     approaching=null;
     const state=seating.view();
     if (player.seat || state.pending || (!state.ready && state.owner && state.epoch)) {
@@ -77,6 +159,7 @@
       if(state.seats[seat.id]){seatStatus.textContent='Esta plaza está ocupada.';return;}
       if(player.seat){seatStatus.textContent='Levántate antes de elegir otra plaza.';return;}
       if(!state.ready||state.pending){seatStatus.textContent='Esperando a sincronizar los asientos…';return;}
+      pendingDance=false;actions.stopDance();
       releaseControls();approaching=seat;destination={...seat.access};
       seatStatus.textContent=`Acercándote a ${seat.name}…`;
       canvas.focus({preventScroll:true});
@@ -131,6 +214,17 @@
     label.classList.toggle('is-me', id === (localId || 'local'));
     label.style.left = `${avatar.x / canvas.width * 100}%`;
     label.style.top = `${(avatar.y - 76 - (avatar.seat?.type === 'sofa' ? 3 : 0)) / canvas.height * 100}%`;
+    const activity=actions.get(id);
+    let indicator=label.querySelector('.avatar-activity');
+    const symbol=[activity.away?'💤':'',reducedMotion.matches&&activity.waving?'👋':'',reducedMotion.matches&&activity.dancing&&!avatar.seat&&!avatar.walking?'💃':''].filter(Boolean).join(' ');
+    if(symbol){
+      if(!indicator){indicator=document.createElement('span');indicator.className='avatar-activity';label.append(indicator);}
+      indicator.textContent=symbol;
+      indicator.setAttribute('role','img');indicator.setAttribute('aria-label',[activity.away?'Ausente':'',reducedMotion.matches&&activity.waving?'Saludando':'',reducedMotion.matches&&activity.dancing&&!avatar.seat&&!avatar.walking?'Bailando':''].filter(Boolean).join(', '));
+    }else indicator?.remove();
+    label.dataset.dancing=String(activity.dancing&&!avatar.seat&&!avatar.walking);
+    label.dataset.waving=String(activity.waving);
+    label.dataset.away=String(activity.away);
     const bubble = bubbles.get(id);
     if (bubble && performance.now() >= bubble.expiresAt) {
       bubble.element.remove(); bubbles.delete(id);
@@ -177,6 +271,7 @@
     const state = bridge.state;
     if (!state.ready || !state.me) return;
     if (localId !== state.me.id) {
+      closeActions();pendingDance=false;afterStanding=null;
       localId = state.me.id;
       Object.assign(player, spawn(localId));
       destination = null;
@@ -195,6 +290,7 @@
       if (!wanted.has(id)) { label.remove(); labels.delete(id); bubbles.delete(id); }
     }
     for (const id of remotes.keys()) if (!wanted.has(id)) remotes.delete(id);
+    actions.session(state);
     seating.session(state);
     const count = wanted.size;
     document.querySelector('.occupancy').textContent = `${count} ${count === 1 ? 'visitante' : 'visitantes'}`;
@@ -211,7 +307,8 @@
     const { from, data } = event.detail;
     const remote = remotes.get(from);
     if (!remote || data.app !== 'el-salon' || data.version !== 1) return;
-    if (data.type === 'HELLO') { sendPosition([from]); sendAppearance([from]); return; }
+    actions.receive(from,data);
+    if (data.type === 'HELLO') { actions.sync(from);sendPosition([from]); sendAppearance([from]); return; }
     if (data.type === 'APPEARANCE') {
       const appearance=window.PubAvatar.validate(data.appearance);
       if (appearance) remote.appearance=appearance;
@@ -449,6 +546,9 @@
   }
 
   function drawAvatar(avatar, id, time) {
+    const state=actions.get(id);
+    avatar.actions={...state,dancing:state.dancing&&!avatar.seat&&!avatar.walking};
+    avatar.reducedMotion=reducedMotion.matches;
     window.PubAvatar.draw(ctx,avatar,time);
     placeLabel(id,avatar);
   }
@@ -456,7 +556,7 @@
   function frame(time) {
     const dt = previousTime === null ? 0 : Math.min((time - previousTime) / 1000, 0.05);
     previousTime = time;
-    seating.tick();
+    actions.tick();seating.tick();
     const seatState=seating.view();
     const blocked = Boolean(player.seat || seatState.pending || (!seatState.ready && seatState.owner && seatState.epoch));
     const active = new Set(blocked ? [] : [...keys, ...heldPointers.values()]);
@@ -510,12 +610,13 @@
       rect(992,309,60,6,'#96728f');
     }
     for (const { avatar, id } of avatars.filter(item=>!item.avatar.seat)) drawAvatar(avatar,id,time);
+    positionActions();
     requestAnimationFrame(frame);
   }
 
   window.addEventListener('keydown', event => {
     if (document.querySelector('#avatar-editor')?.open) return;
-    if (event.ctrlKey || event.metaKey || event.altKey || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(event.target.tagName) || event.target.isContentEditable) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || (/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(event.target.tagName) && event.target !== actionTrigger) || event.target.isContentEditable) return;
     const direction = directionKeys[event.key.toLowerCase()];
     if (!direction) return;
     event.preventDefault(); keys.add(direction); moveAfterStanding(()=>{});
@@ -526,7 +627,7 @@
   });
   function releaseControls() { keys.clear(); heldPointers.clear(); previousTime = null; }
   window.addEventListener('blur', releaseControls);
-  window.addEventListener('pub:avatar-editor-open',()=>{releaseControls();destination=null;approaching=null;afterStanding=null;if(seating.view().pending?.type==='SEAT_REQUEST')seating.cancel();player.walking=false;});
+  window.addEventListener('pub:avatar-editor-open',()=>{closeActions();pendingDance=false;releaseControls();destination=null;approaching=null;afterStanding=null;if(seating.view().pending?.type==='SEAT_REQUEST')seating.cancel();player.walking=false;});
   document.addEventListener('visibilitychange', () => { if (document.hidden) releaseControls(); });
   canvas.addEventListener('pointerdown', event => {
     if (event.button !== 0) return;
@@ -575,8 +676,8 @@
     sendChat();
   });
   document.querySelector('#chat-send').disabled = false;
-  document.querySelector('#chat-note').textContent = 'Chat listo · v0.12. Escribe y pulsa Enter o Decir.';
-  if (!bridge.embedded) seating.session({});
+  document.querySelector('#chat-note').textContent = 'Chat listo · v0.13. Escribe y pulsa Enter o Decir.';
+  if (!bridge.embedded) {actions.session({});seating.session({});}
   requestAnimationFrame(frame);
   bridge.connect();
 })();

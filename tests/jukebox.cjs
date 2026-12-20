@@ -79,7 +79,7 @@ async function eventually(check, message) {
       if(url.origin==='https://www.free4talk.com'&&url.pathname==='/external-app-client.html')return route.fulfill({contentType:'text/html',body:'<body style="margin:0;background:transparent;color:#eedcf6;text-align:center;font:12px/22px sans-serif">'+(url.searchParams.get('id')==='alice'?'Alice':'Bob')+'</body>'});
       if(url.origin===origin){
         const name=url.pathname.replace('/f4t-prototype-app/','');
-        if(!['index.html','bar/index.html','seating.js','app.js','avatar.js','appearance.js','jukebox.js', 'fullscreen.js','free4talk.js','style.css','icon.png'].includes(name))return route.abort();
+        if(!['index.html','bar/index.html','avatar-actions.js','seating.js','app.js','avatar.js','appearance.js','jukebox.js', 'fullscreen.js','free4talk.js','style.css','icon.png'].includes(name))return route.abort();
         const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png'};
         return route.fulfill({contentType:types[path.extname(name)],body:await fs.readFile(path.join(root,name))});
       }
@@ -135,6 +135,10 @@ async function eventually(check, message) {
     await bob.locator('#stand-up').click();
     await eventually(()=>bobFrame.evaluate(()=>!pubSeating.seatOf('bob')),'guest stood during video');
     assert.equal(await bobFrame.evaluate(()=>__yt===__beforeSeatPlayer&&__yt.getCurrentTime()>=__beforeSeatTime&&!__yt.muted),true,'seating preserves playback and local sound');
+
+    await bobFrame.evaluate(()=>{window.__beforeActionsPlayer=__yt;window.__beforeActionsTime=__yt.getCurrentTime();pubAvatarActions.choose('dance');pubAvatarActions.choose('away');pubAvatarActions.choose('wave');});
+    assert.equal(await bobFrame.evaluate(()=>__yt===__beforeActionsPlayer&&__yt.getCurrentTime()>=__beforeActionsTime&&!__yt.muted),true,'avatar actions preserve playback and local sound');
+    await bobFrame.evaluate(()=>{pubAvatarActions.stopDance();pubAvatarActions.choose('away');});
 
     // Shared controls, including restarting the same video at time zero.
     await page.waitForTimeout(350);

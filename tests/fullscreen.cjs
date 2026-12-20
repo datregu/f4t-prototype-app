@@ -47,7 +47,7 @@ async function layout(frame) {
       if(url.origin==='https://www.free4talk.com'&&url.pathname==='/external-app-client.html')return route.fulfill({contentType:'text/html',body:'<body style="background:transparent;color:#eedcf6;margin:0;text-align:center">Alice</body>'});
       if(url.origin===origin){
         const name=url.pathname.replace('/f4t-prototype-app/','');
-        if(!['bar/index.html','seating.js','app.js','avatar.js','appearance.js','free4talk.js','jukebox.js','fullscreen.js','style.css','icon.png'].includes(name))return route.abort();
+        if(!['bar/index.html','avatar-actions.js','seating.js','app.js','avatar.js','appearance.js','free4talk.js','jukebox.js','fullscreen.js','style.css','icon.png'].includes(name))return route.abort();
         const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png'};
         return route.fulfill({contentType:types[path.extname(name)],body:await fs.readFile(path.join(root,name))});
       }
@@ -151,7 +151,7 @@ async function layout(frame) {
       const url=new URL(route.request().url());
       if(url.origin!==origin)return route.abort();
       const name=url.pathname.replace('/f4t-prototype-app/','');
-      if(!['bar/index.html','seating.js','app.js','avatar.js','appearance.js','free4talk.js','jukebox.js','fullscreen.js','style.css','icon.png'].includes(name))return route.abort();
+      if(!['bar/index.html','avatar-actions.js','seating.js','app.js','avatar.js','appearance.js','free4talk.js','jukebox.js','fullscreen.js','style.css','icon.png'].includes(name))return route.abort();
       const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png'};
       return fs.readFile(path.join(root,name)).then(body=>route.fulfill({contentType:types[path.extname(name)],body}));
     });

@@ -127,7 +127,7 @@
     else if (!document.fullscreenElement && mode === 'native') restore();
   });
   window.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || event.isComposing || !mode || mode === 'frame' || document.querySelector('#avatar-editor')?.open) return;
+    if (event.key !== 'Escape' || event.isComposing || !mode || mode === 'frame' || document.querySelector('#avatar-editor')?.open || document.querySelector('#avatar-action-menu')?.hidden === false) return;
     if (mode === 'expanded') { event.preventDefault(); restore(); }
     else exit().catch(() => { if (!document.fullscreenElement) restore(); });
   });

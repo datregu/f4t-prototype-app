@@ -5,15 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#100c19" />
     <title>F4T Pub · F4T</title>
-    <link rel="stylesheet" href="../style.css?v=12" />
+    <link rel="stylesheet" href="../style.css?v=13" />
     <link rel="icon" type="image/png" href="../icon.png" />
-    <script src="../free4talk.js?v=12" defer></script>
-    <script src="../avatar.js?v=12" defer></script>
-    <script src="../appearance.js?v=12" defer></script>
-    <script src="../seating.js?v=12" defer></script>
-    <script src="../app.js?v=12" defer></script>
-    <script src="../jukebox.js?v=12" defer></script>
-    <script src="../fullscreen.js?v=12" defer></script>
+    <script src="../free4talk.js?v=13" defer></script>
+    <script src="../avatar.js?v=13" defer></script>
+    <script src="../appearance.js?v=13" defer></script>
+    <script src="../seating.js?v=13" defer></script>
+    <script src="../avatar-actions.js?v=13" defer></script>
+    <script src="../app.js?v=13" defer></script>
+    <script src="../jukebox.js?v=13" defer></script>
+    <script src="../fullscreen.js?v=13" defer></script>
   </head>
   <body>
     <main id="pub-app">
@@ -27,10 +28,11 @@
         <p>Un bar al final de la ciudad. Siempre queda sitio para una conversación.</p>
       </section>
       <section class="room-card" aria-label="Habitación interactiva">
-        <div class="room-toolbar"><div><span class="live-dot"></span><strong>F4T Pub</strong><span class="room-number">v0.12</span><span id="view-status" class="view-status" role="status" hidden></span></div><div class="room-actions"><span class="occupancy">1 visitante</span><button id="avatar-open" class="pub-button secondary avatar-button" type="button" aria-haspopup="dialog" aria-controls="avatar-editor" title="Cambiar mi aspecto"><span aria-hidden="true">✎</span><span class="avatar-button-label">Mi avatar</span></button><button id="fullscreen-toggle" class="pub-button secondary fullscreen-button" type="button" aria-pressed="false" title="Entrar en pantalla completa"><span aria-hidden="true">⛶</span><span class="fullscreen-label">Pantalla completa</span></button></div></div>
+        <div class="room-toolbar"><div><span class="live-dot"></span><strong>F4T Pub</strong><span class="room-number">v0.13</span><span id="view-status" class="view-status" role="status" hidden></span></div><div class="room-actions"><span class="occupancy">1 visitante</span><button id="avatar-open" class="pub-button secondary avatar-button" type="button" aria-haspopup="dialog" aria-controls="avatar-editor" title="Cambiar mi aspecto"><span aria-hidden="true">✎</span><span class="avatar-button-label">Mi avatar</span></button><button id="fullscreen-toggle" class="pub-button secondary fullscreen-button" type="button" aria-pressed="false" title="Entrar en pantalla completa"><span aria-hidden="true">⛶</span><span class="fullscreen-label">Pantalla completa</span></button></div></div>
         <div class="scene">
           <div class="stage-viewport">
           <div class="room-stage">
+          <button id="avatar-action-trigger" class="avatar-action-trigger" type="button" aria-label="Acciones de mi avatar" aria-expanded="false" aria-controls="avatar-action-menu" title="Acciones de mi avatar"></button>
           <div id="seat-controls" class="seat-controls" role="group" aria-label="Asientos del pub"></div>
           <button id="stand-up" class="pub-button stand-up" type="button" hidden>Levantarse</button>
           <canvas id="room" width="1200" height="850" tabindex="0" aria-label="Sala con tu avatar. Usa las flechas, WASD o haz clic para moverte."></canvas>
@@ -56,7 +58,7 @@
           <input id="chat-input" name="message" maxlength="160" placeholder="Di algo. La noche es larga…" aria-describedby="chat-note" autocomplete="off" enterkeyhint="send" />
           <button id="chat-send" type="button" disabled>Decir <span aria-hidden="true">↵</span></button>
         </div>
-        <p id="chat-note" class="chat-note" role="status">Cargando chat v0.12…</p>
+        <p id="chat-note" class="chat-note" role="status">Cargando chat v0.13…</p>
       </section>
       <section id="jukebox" class="jukebox" aria-labelledby="jukebox-title">
         <div class="jukebox-heading"><div><p class="eyebrow">LA BANDA SONORA DE LA NOCHE</p><h2 id="jukebox-title">Una canción para el pub.</h2></div><span class="jukebox-badge">♫ JUKEBOX / 01</span></div>
@@ -73,6 +75,12 @@
         <p>Buenas conversaciones, hasta que amanezca.</p>
       </footer>
       <div class="touch-controls" aria-label="Controles de movimiento"><button data-direction="up" aria-label="Arriba">↑</button><div><button data-direction="left" aria-label="Izquierda">←</button><button data-direction="down" aria-label="Abajo">↓</button><button data-direction="right" aria-label="Derecha">→</button></div></div>
+      <div id="avatar-action-menu" class="avatar-action-menu" role="group" aria-label="Acciones de mi avatar" hidden>
+        <button type="button" data-avatar-action="wave"><span aria-hidden="true">👋</span><span>Saludar</span></button>
+        <button type="button" data-avatar-action="dance" aria-pressed="false"><span aria-hidden="true">💃</span><span>Bailar</span></button>
+        <button type="button" data-avatar-action="away" aria-pressed="false"><span aria-hidden="true">💤</span><span>Ausente</span></button>
+      </div>
+      <p id="avatar-action-status" class="sr-only" role="status"></p>
       <p id="avatar-announcement" class="sr-only" role="status"></p>
       <dialog id="avatar-editor" class="avatar-dialog" aria-labelledby="avatar-title" aria-describedby="avatar-description">
         <div class="avatar-editor-heading"><div><p class="eyebrow">TU RINCÓN DEL ESPEJO</p><h2 id="avatar-title">Hazlo tuyo.</h2><p id="avatar-description">Prueba un estilo. Guarda cuando te represente.</p></div><button id="avatar-close" class="avatar-close" type="button" aria-label="Cerrar editor sin aplicar cambios">×</button></div>

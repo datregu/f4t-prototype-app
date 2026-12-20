@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'..');
 const origin='http://127.0.0.1:8000';
 const appUrl=`${origin}/f4t-prototype-app/bar/index.html`;
 const host='https://www.free4talk.com/appearance-test';
-const assets=['bar/index.html','seating.js','app.js','avatar.js','appearance.js','free4talk.js','jukebox.js','fullscreen.js','style.css','icon.png'];
+const assets=['bar/index.html','avatar-actions.js','seating.js','app.js','avatar.js','appearance.js','free4talk.js','jukebox.js','fullscreen.js','style.css','icon.png'];
 const fixture=`<!doctype html><meta charset="utf-8"><style>body{margin:0}iframe{display:block;width:100vw;height:100vh;border:0}</style>
 <iframe id="app" sandbox="allow-scripts allow-same-origin" allow="fullscreen" allowfullscreen src="${appUrl}"></iframe><script>
 const frame=document.getElementById('app');

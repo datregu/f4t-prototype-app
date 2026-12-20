@@ -94,6 +94,11 @@
     } catch { return false; }
   }
 
+  function motion(avatar,time=0){
+    const dancing=avatar.actions?.dancing&&!avatar.seat&&!avatar.walking&&!avatar.reducedMotion;
+    return dancing?{x:Math.sin(time/140)*3,y:-Math.abs(Math.sin(time/160))*3}:{x:0,y:0};
+  }
+
   function draw(ctx, avatar, time = 0) {
     const look = avatar.appearance || defaults;
     const skin = options.skin.find(option => option.id === look.skin) || options.skin[1];
@@ -101,7 +106,9 @@
     const shirt = options.shirtColor.find(option => option.id === look.shirtColor) || options.shirtColor[0];
     const shoe = options.shoes.find(option => option.id === look.shoes) || options.shoes[0];
     const seated=Boolean(avatar.seat);
-    const stride = avatar.walking && !seated ? Math.sin(avatar.step || 0) : 0;
+    const dancing=Boolean(avatar.actions?.dancing&&!seated&&!avatar.walking&&!avatar.reducedMotion);
+    const waving=Boolean(avatar.actions?.waving&&!avatar.reducedMotion);
+    const stride = dancing?Math.sin(time/110):avatar.walking && !seated ? Math.sin(avatar.step || 0) : 0;
     const bounce = seated ? 0 : avatar.walking ? Math.abs(stride) * 2 : Math.sin(time / 650) * 0.6;
     const foot = Math.round(stride * 4);
     const back = avatar.direction === 'up';
@@ -112,7 +119,8 @@
     ctx.save();
     ctx.fillStyle = '#08051090';
     if (!seated) {ctx.beginPath();ctx.ellipse(avatar.x,avatar.y+2,17,6,0,0,Math.PI*2);ctx.fill();}
-    ctx.translate(Math.round(avatar.x),Math.round(avatar.y-bounce));
+    const offsetMotion=motion(avatar,time);
+    ctx.translate(Math.round(avatar.x+offsetMotion.x),Math.round(avatar.y-bounce+offsetMotion.y));
     if (look.hair === 'long') {
       rect(-15,-65,30,39,hair.shade);rect(-12,-63,24,39,hair.color);
       rect(-15,-32,7,9,hair.shade);rect(8,-32,7,9,hair.shade);
@@ -131,9 +139,12 @@
       if (look.shoes==='neon') rect(x,y+4,11,2,'#d58bde');
     }
     // Arms, torso, and the gothic dress with corset and lace.
-    rect(-16,-33-foot/2,7,17,gothic?'#302333':shirt.shade);
-    rect(9,-33+foot/2,7,17,gothic?'#302333':shirt.shade);
-    rect(-16,-20-foot/2,7,7,skin.color);rect(9,-20+foot/2,7,7,skin.color);
+    function arm(x,y,angle){
+      ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+      rect(0,0,7,17,gothic?'#302333':shirt.shade);rect(0,13,7,7,skin.color);ctx.restore();
+    }
+    arm(-16,-33-foot/2,dancing?0.65+Math.sin(time/160)*0.45:0);
+    if(!waving)arm(9,-33+foot/2,dancing?-0.65-Math.sin(time/160)*0.45:0);
     if (gothic) {
       rect(-10,-36,20,20,'#211b2c');rect(-7,-33,14,17,'#51334e');
       rect(-1,-33,2,16,'#b3779d');
@@ -189,8 +200,10 @@
         rect(-1+offset,-53,4,1,color);
       }
     }
+    // The raised hand is in front of hair, so the greeting stays visible from every side.
+    if(waving)arm(10,-34,-2.1+Math.sin(time/90)*0.25);
     ctx.restore();
   }
 
-  window.PubAvatar = Object.freeze({options,defaults,storageKey,validate,encode,decode,load,save,draw});
+  window.PubAvatar = Object.freeze({options,defaults,storageKey,validate,encode,decode,load,save,draw,motion});
 })();
