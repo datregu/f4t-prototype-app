@@ -79,7 +79,7 @@ async function eventually(check, message) {
       if(url.origin==='https://www.free4talk.com'&&url.pathname==='/external-app-client.html')return route.fulfill({contentType:'text/html',body:'<body style="margin:0;background:transparent;color:#eedcf6;text-align:center;font:12px/22px sans-serif">'+(url.searchParams.get('id')==='alice'?'Alice':'Bob')+'</body>'});
       if(url.origin===origin){
         const name=url.pathname.replace('/f4t-prototype-app/','');
-        if(!['index.html','bar/index.html','app.js','jukebox.js','free4talk.js','style.css','icon.png'].includes(name))return route.abort();
+        if(!['index.html','bar/index.html','app.js','jukebox.js', 'fullscreen.js','free4talk.js','style.css','icon.png'].includes(name))return route.abort();
         const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png'};
         return route.fulfill({contentType:types[path.extname(name)],body:await fs.readFile(path.join(root,name))});
       }
@@ -114,6 +114,13 @@ async function eventually(check, message) {
     assert.equal(await aliceFrame.evaluate(()=>__yt.muted),true,'other participant starts muted');
     await alice.locator('#media-sound').click();
     assert.equal(await aliceFrame.evaluate(()=>__yt.muted),false);
+    await bobFrame.evaluate(()=>{window.__beforeFullscreenPlayer=__yt;window.__beforeFullscreenFrame=__yt.getIframe();});
+    await bob.locator('#fullscreen-toggle').click();
+    await bob.locator('#pub-app[data-view-mode="expanded"]').waitFor();
+    assert.equal(await bobFrame.evaluate(()=>__yt===__beforeFullscreenPlayer&&__yt.getIframe()===__beforeFullscreenFrame),true,'fullscreen layout preserves the existing YouTube player');
+    assert.equal(await bobFrame.evaluate(()=>__yt.muted),false,'fullscreen does not change local sound');
+    await bob.locator('#fullscreen-toggle').click();
+    assert.equal(await bobFrame.evaluate(()=>__yt.id),'M7lc1UVf-VE','video survives fullscreen exit');
 
     // Shared controls, including restarting the same video at time zero.
     await page.waitForTimeout(350);

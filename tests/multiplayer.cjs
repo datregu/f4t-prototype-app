@@ -58,7 +58,7 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
       }
       if (url.origin === appOrigin) {
         const name = url.pathname.replace('/f4t-prototype-app/', '');
-        if (!['index.html', 'chat-v4/index.html', 'bar/index.html', 'app.js', 'free4talk.js', 'jukebox.js', 'style.css', 'icon.png'].includes(name)) return route.abort();
+        if (!['index.html', 'chat-v4/index.html', 'bar/index.html', 'app.js', 'free4talk.js', 'jukebox.js', 'fullscreen.js', 'style.css', 'icon.png'].includes(name)) return route.abort();
         const types = { '.js': 'application/javascript', '.css': 'text/css', '.html': 'text/html', '.png': 'image/png' };
         return route.fulfill({ contentType: types[path.extname(name)], body: await fs.readFile(path.join(root, name)) });
       }
@@ -70,13 +70,15 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     await alice.locator('.occupancy').getByText('2 visitantes').waitFor();
     await bob.locator('.occupancy').getByText('2 visitantes').waitFor();
     assert.equal(await alice.locator('#chat-send').isEnabled(), true, 'send enabled after handlers are installed');
-    await alice.locator('#chat-note').getByText('Chat listo · v0.8. Escribe y pulsa Enter o Decir.', {exact:true}).waitFor();
+    await alice.locator('#chat-note').getByText('Chat listo · v0.9. Escribe y pulsa Enter o Decir.', {exact:true}).waitFor();
     assert.equal(await alice.locator('.avatar-label').count(), 2);
     assert.equal(await bob.locator('.avatar-label').count(), 2);
     assert.equal(await alice.locator('.avatar-label iframe').count(), 2);
     const aliceName = await alice.locator('.is-me iframe').getAttribute('src');
     assert.equal(new URL(aliceName).searchParams.get('id'), 'alice');
     assert.equal(await alice.locator('.is-me iframe').getAttribute('sandbox'), 'allow-scripts allow-same-origin');
+    await alice.locator('#fullscreen-toggle').click();
+    await alice.locator('#pub-app[data-view-mode="expanded"]').waitFor();
 
     const localX = () => alice.locator('.is-me').evaluate(el => parseFloat(el.style.left));
     const remoteX = () => bob.locator('.avatar-label:not(.is-me)').evaluate(el => parseFloat(el.style.left));
@@ -105,6 +107,8 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     await bob.locator('.speech-bubble').getByText('Esta es mi última frase.', { exact: true }).waitFor();
     assert.equal(await bob.locator('.speech-bubble').count(), 1, 'last phrase replaces previous');
     assert.equal(await alice.locator('form').count(), 0, 'chat does not require sandbox allow-forms');
+    await alice.locator('#fullscreen-toggle').click();
+    assert.equal(await alice.locator('#fullscreen-toggle').getAttribute('aria-pressed'),'false');
 
     // Unknown senders, invalid positions and wrong window sources must be ignored.
     const aliceFrame = await (await page.locator('#alice').elementHandle()).contentFrame();
@@ -162,7 +166,11 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     assert.equal(await page.locator('canvas').getAttribute('height'),'850');
     const canvasBox = await page.locator('canvas').boundingBox();
     await page.locator('canvas').click({position:{x:canvasBox.width*1040/1200,y:canvasBox.height*740/850}});
-    await page.waitForTimeout(3600);
+    await page.waitForFunction(() => {
+      const label = document.querySelector('.is-me');
+      return label && Math.abs(parseFloat(label.style.left)-1040/1200*100)<0.2
+        && Math.abs(parseFloat(label.style.top)-(740-76)/850*100)<0.2;
+    }, null, {timeout:8000});
     const extendedPosition = await page.locator('.is-me').evaluate(el=>({x:parseFloat(el.style.left),y:parseFloat(el.style.top)}));
     assert(Math.abs(extendedPosition.x-1040/1200*100)<0.2,'click reaches new right area');
     assert(Math.abs(extendedPosition.y-(740-76)/850*100)<0.2,'click reaches new lower area');
