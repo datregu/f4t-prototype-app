@@ -8,8 +8,8 @@ const appOrigin = 'http://127.0.0.1:8000';
 const appUrl = `${appOrigin}/f4t-prototype-app/index.html`;
 const harnessUrl = 'https://www.free4talk.com/prototype-test';
 const harness = `<!doctype html><html><body style="margin:0;display:flex">
-  <iframe id="alice" title="Alice" src="${appUrl}" style="width:50vw;height:100vh;border:0"></iframe>
-  <iframe id="bob" title="Bob" src="${appUrl}" style="width:50vw;height:100vh;border:0"></iframe>
+  <iframe id="alice" title="Alice" sandbox="allow-scripts allow-same-origin" src="${appUrl}" style="width:50vw;height:100vh;border:0"></iframe>
+  <iframe id="bob" title="Bob" sandbox="allow-scripts allow-same-origin" src="${appUrl}" style="width:50vw;height:100vh;border:0"></iframe>
   <script>
     const active = new Map();
     function list() { return [...active.keys()].map(id => ({ id, role: id === 'alice' ? 'OWNER' : 'GUEST' })); }
@@ -40,7 +40,11 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     const context = await browser.newContext({ viewport: { width: 1440, height: 1100 } });
     const page = await context.newPage();
     const errors = [];
+    const formErrors = [];
     page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => {
+      if (message.text().includes('Blocked form submission')) formErrors.push(message.text());
+    });
     await context.route('**/*', async route => {
       const url = new URL(route.request().url());
       if (url.href === harnessUrl) return route.fulfill({ contentType: 'text/html', body: harness });
@@ -91,9 +95,10 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     assert.equal(await alice.locator('.speech-bubble').count(), 1);
     await page.waitForTimeout(850);
     await input.fill('Esta es mi última frase.');
-    await input.press('Enter');
+    await alice.locator('#chat-send').click();
     await bob.locator('.speech-bubble').getByText('Esta es mi última frase.', { exact: true }).waitFor();
     assert.equal(await bob.locator('.speech-bubble').count(), 1, 'last phrase replaces previous');
+    assert.equal(await alice.locator('form').count(), 0, 'chat does not require sandbox allow-forms');
 
     // Unknown senders, invalid positions and wrong window sources must be ignored.
     const aliceFrame = await (await page.locator('#alice').elementHandle()).contentFrame();
@@ -136,6 +141,7 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     await page.screenshot({path:'/tmp/f4t-mobile-chat.png',fullPage:true});
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal overflow');
     assert.deepEqual(errors, []);
+    assert.deepEqual(formErrors, [], 'sending by Enter and button works without allow-forms');
     console.log('OK: dos participantes, nombres de perfil, movimiento sincronizado, texto seguro, última frase, expiración, reconexión, salida del OWNER y móvil.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

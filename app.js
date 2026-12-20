@@ -326,8 +326,7 @@
   });
   const chatInput = document.querySelector('#chat-input');
   chatInput.addEventListener('focus', () => { releaseControls(); destination = null; });
-  document.querySelector('#chat-form').addEventListener('submit', event => {
-    event.preventDefault();
+  function sendChat() {
     const text = chatInput.value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 160);
     if (!text) return;
     const note = document.querySelector('#chat-note');
@@ -344,6 +343,12 @@
       ? 'Frase compartida. Desaparecerá en 12 segundos.'
       : 'Vista previa local. En F4T la verán quienes estén dentro de esta app.';
     chatInput.focus({ preventScroll: true });
+  }
+  document.querySelector('#chat-send').addEventListener('click', sendChat);
+  chatInput.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    sendChat();
   });
   requestAnimationFrame(frame);
   bridge.connect();

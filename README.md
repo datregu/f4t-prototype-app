@@ -27,6 +27,7 @@ La app valida el origen y la ventana del padre y realiza la inicialización `REA
 - Se comparten posiciones por mensajes TCP, como máximo unas diez actualizaciones de movimiento por segundo, más las paradas y una actualización de recuperación cada dos segundos. Se suaviza el movimiento remoto.
 - Cada participante mantiene su propio avatar y responde a quienes se incorporan o recargan. No hay un estado global persistente; la app sigue funcionando entre los participantes restantes si F4T mantiene abierta la sesión cuando sale el OWNER.
 - El chat admite hasta 160 caracteres y una frase cada 800 ms. Solo se muestra la última frase de cada participante, durante 12 segundos, siguiendo a su avatar.
+- Enter y «Decir» envían el mensaje directamente con JavaScript. No se utilizan formularios, para funcionar en iframes que no permiten `allow-forms`.
 - Los globos muestran texto escrito en la app; no capturan la voz ni el chat nativo de F4T. No se guarda historial ni se envían frases anteriores a quienes llegan después.
 - Los mensajes se atribuyen al `from` proporcionado por F4T. Se descartan remitentes ajenos a la sesión y coordenadas o mensajes inválidos. El texto se inserta como texto literal.
 - Fuera de F4T puedes probar el movimiento y el globo de tu avatar en modo individual.
@@ -46,7 +47,7 @@ Los recursos usan rutas relativas, compatibles con el subdirectorio de GitHub Pa
 
 `node --check app.js` y `node --check free4talk.js` comprueban la sintaxis.
 
-La prueba `tests/multiplayer.cjs` utiliza Playwright y Chromium para simular el padre de F4T con dos participantes y perfiles. Comprueba nombres, sincronización, incorporación tras recarga, salida, texto literal, expiración del globo, teclado al escribir y vista móvil. No accede a salas ni cuentas reales.
+La prueba `tests/multiplayer.cjs` utiliza Playwright y Chromium para simular el padre de F4T con dos participantes y perfiles, dentro de iframes con `sandbox="allow-scripts allow-same-origin"` sin `allow-forms`. Comprueba envío con Enter y botón, nombres, sincronización, incorporación tras recarga, salida, texto literal, expiración del globo, teclado al escribir y vista móvil. No accede a salas ni cuentas reales.
 
 Para ejecutarla con Playwright instalado en una carpeta temporal:
 
