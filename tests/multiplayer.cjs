@@ -5,7 +5,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const appOrigin = 'http://127.0.0.1:8000';
-const appUrl = `${appOrigin}/f4t-prototype-app/index.html`;
+const appUrl = `${appOrigin}/f4t-prototype-app/${process.env.APP_ENTRY || 'index.html'}`;
 const harnessUrl = 'https://www.free4talk.com/prototype-test';
 const harness = `<!doctype html><html><body style="margin:0;display:flex">
   <iframe id="alice" title="Alice" sandbox="allow-scripts allow-same-origin" src="${appUrl}" style="width:50vw;height:100vh;border:0"></iframe>
@@ -54,7 +54,7 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
       }
       if (url.origin === appOrigin) {
         const name = url.pathname.replace('/f4t-prototype-app/', '');
-        if (!['index.html', 'app.js', 'free4talk.js', 'style.css', 'icon.png'].includes(name)) return route.abort();
+        if (!['index.html', 'chat-v4/index.html', 'app.js', 'free4talk.js', 'style.css', 'icon.png'].includes(name)) return route.abort();
         const types = { '.js': 'application/javascript', '.css': 'text/css', '.html': 'text/html', '.png': 'image/png' };
         return route.fulfill({ contentType: types[path.extname(name)], body: await fs.readFile(path.join(root, name)) });
       }
@@ -65,6 +65,8 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     const bob = page.frameLocator('#bob');
     await alice.locator('.occupancy').getByText('2 visitantes').waitFor();
     await bob.locator('.occupancy').getByText('2 visitantes').waitFor();
+    assert.equal(await alice.locator('#chat-send').isEnabled(), true, 'send enabled after handlers are installed');
+    await alice.locator('#chat-note').getByText('Chat listo · v0.4. Escribe y pulsa Enter o Decir.', {exact:true}).waitFor();
     assert.equal(await alice.locator('.avatar-label').count(), 2);
     assert.equal(await bob.locator('.avatar-label').count(), 2);
     assert.equal(await alice.locator('.avatar-label iframe').count(), 2);

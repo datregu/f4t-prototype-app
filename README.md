@@ -43,6 +43,10 @@ El endpoint local sirve para pruebas desde este ordenador. La carga en F4T depen
 
 Los recursos usan rutas relativas, compatibles con el subdirectorio de GitHub Pages. Para verse mutuamente, los participantes deben abrir la misma sesión de la app dentro de la misma sala de F4T. Compartir la URL de Pages fuera de F4T no conecta a los visitantes.
 
+### Prueba de carga de la versión del chat
+
+El endpoint `https://datregu.github.io/f4t-prototype-app/chat-v4` ofrece otra ruta de entrada para descartar que el navegador conserve el HTML anterior. Debe mostrar `v0.4` junto al nombre de la habitación y «Chat listo · v0.4» bajo el campo antes de enviar. El botón permanece deshabilitado hasta instalar los eventos de envío. Esta entrada utiliza los mismos JavaScript y CSS de la raíz, con rutas relativas y versión de recurso `v=4`.
+
 ## Verificación
 
 `node --check app.js` y `node --check free4talk.js` comprueban la sintaxis.
@@ -54,6 +58,7 @@ Para ejecutarla con Playwright instalado en una carpeta temporal:
 ```bash
 npm install --prefix /tmp/f4t-browser-check --no-package-lock playwright
 NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/multiplayer.cjs
+APP_ENTRY=chat-v4/index.html NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/multiplayer.cjs
 ```
 
 Usa `/usr/bin/chromium` por defecto; puedes indicar otro ejecutable mediante `CHROME_PATH`. La comprobación final con dos personas dentro de una sala real de F4T sigue siendo necesaria.

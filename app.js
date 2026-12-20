@@ -350,6 +350,8 @@
     event.preventDefault();
     sendChat();
   });
+  document.querySelector('#chat-send').disabled = false;
+  document.querySelector('#chat-note').textContent = 'Chat listo · v0.4. Escribe y pulsa Enter o Decir.';
   requestAnimationFrame(frame);
   bridge.connect();
 })();
