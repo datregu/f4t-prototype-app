@@ -59,7 +59,8 @@ async function layout(frame) {
     // The real browser Fullscreen API, with cross-origin permission delegated.
     await page.goto(host);
     let frame=await(await page.locator('#app').elementHandle()).contentFrame();
-    await frame.locator('#chat-send').waitFor();
+    await frame.locator('#pub-app[data-view-mode="frame"]').waitFor();
+    assert.equal(await frame.locator('.intro').isVisible(),false,'embedded app has no landing header');
     await frame.locator('#fullscreen-toggle').click();
     await until(()=>frame.evaluate(()=>document.fullscreenElement?.id==='pub-app'),'native fullscreen entered');
     await until(()=>frame.evaluate(()=>document.querySelector('#pub-app').dataset.viewMode==='native'),'native layout applied');
@@ -82,7 +83,7 @@ async function layout(frame) {
     await frame.locator('#fullscreen-toggle').click();
     await until(()=>frame.evaluate(()=>document.fullscreenElement?.id==='pub-app'),'native re-entered');
     await page.keyboard.press('Escape');
-    await until(()=>frame.evaluate(()=>!document.fullscreenElement&&!document.querySelector('#pub-app').classList.contains('is-immersive')),'Escape exits native view');
+    await until(()=>frame.evaluate(()=>!document.fullscreenElement&&document.querySelector('#pub-app').dataset.viewMode==='frame'),'Escape returns to the fitted iframe view');
 
     // Without iframe permission, expand only inside its existing bounds.
     allowed=false;
@@ -90,20 +91,38 @@ async function layout(frame) {
     frame=await(await page.locator('#app').elementHandle()).contentFrame();
     assert.equal(await frame.evaluate(()=>document.fullscreenEnabled),false);
     const outer=await page.locator('#app').boundingBox();
-    await frame.locator('#fullscreen-toggle').click();
-    await frame.locator('#pub-app[data-view-mode="expanded"]').waitFor();
+    await frame.locator('#pub-app[data-view-mode="frame"]').waitFor();
+    assert.equal(await frame.locator('#fullscreen-toggle').isDisabled(),true);
     assert.equal(await frame.evaluate(()=>document.fullscreenElement),null);
     const after=await page.locator('#app').boundingBox();
     assert.deepEqual(after,outer,'fallback never resizes the parent iframe');
-    assert.equal(await frame.locator('#view-status').innerText(),'Vista ampliada');
+    assert.equal(await frame.locator('#view-status').innerText(),'Ajustado al iframe');
     await frame.locator('#chat-input').fill('También funciona dentro del iframe.');
     await frame.locator('#chat-input').press('Enter');
     await frame.locator('.speech-bubble').getByText('También funciona dentro del iframe.',{exact:true}).waitFor();
     await frame.locator('#chat-input').press('Escape');
     assert.equal(await frame.locator('#fullscreen-toggle').getAttribute('aria-pressed'),'false');
-    await frame.locator('#fullscreen-toggle').click();
     await page.evaluate(()=>window.minimize());
-    await until(()=>frame.evaluate(()=>!document.querySelector('#pub-app').classList.contains('is-immersive')),'F4T minimize exits expanded view');
+    assert.equal(await frame.locator('#pub-app').getAttribute('data-view-mode'),'frame','fitted view remains while minimized');
+
+    // Occupy all of the iframe, including when its parent resizes it.
+    for (const [width,height] of [[1200,700],[840,600],[640,900]]) {
+      await page.locator('#app').evaluate((element,[width,height])=>{element.style.width=`${width}px`;element.style.height=`${height}px`;},[width,height]);
+      await until(()=>frame.evaluate(([w,h])=>{
+        const box=document.querySelector('#pub-app').getBoundingClientRect();
+        return box.x===0&&box.y===0&&box.width===w&&box.height===h;
+      },[width,height]),'app fills resized iframe');
+      await page.waitForTimeout(100);
+      assert.equal(await frame.locator('.intro').isVisible(),false);
+      assert.equal(await frame.evaluate(()=>document.querySelector('#pub-app').scrollWidth>innerWidth),false,'no horizontal overflow in iframe');
+      if(width>760&&height>480){
+        const fitted=await layout(frame);
+        assert(fitted.canvas.bottom<=fitted.stage.bottom+1&&fitted.canvas.right<=fitted.stage.right+1);
+        assert(fitted.chat.bottom<=height,'chat visible in resized iframe');
+        assert(fitted.video.width>=200&&fitted.video.height>=200);
+      }
+    }
+    await page.screenshot({path:'/tmp/f4t-iframe-fit.png',fullPage:true});
 
     // A runtime rejection is handled as well as a missing permission.
     await page.goto(appUrl);

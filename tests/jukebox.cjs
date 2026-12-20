@@ -9,7 +9,7 @@ const appUrl = `${origin}/f4t-prototype-app/bar/index.html`;
 const harnessUrl = 'https://www.free4talk.com/jukebox-test';
 const harness = `<!doctype html><body style="margin:0;display:flex">
 <iframe id="alice" sandbox="allow-scripts allow-same-origin allow-popups" src="${appUrl}" style="width:50vw;height:100vh;border:0"></iframe>
-<iframe id="bob" sandbox="allow-scripts allow-same-origin allow-popups" src="${appUrl}" style="width:50vw;height:100vh;border:0"></iframe>
+<iframe id="bob" allow="fullscreen" allowfullscreen sandbox="allow-scripts allow-same-origin allow-popups" src="${appUrl}" style="width:50vw;height:100vh;border:0"></iframe>
 <script>
 const active = new Map(); window.envelopes = [];
 function send(id,data) { active.get(id)?.postMessage(data,'${origin}'); }
@@ -116,7 +116,7 @@ async function eventually(check, message) {
     assert.equal(await aliceFrame.evaluate(()=>__yt.muted),false);
     await bobFrame.evaluate(()=>{window.__beforeFullscreenPlayer=__yt;window.__beforeFullscreenFrame=__yt.getIframe();});
     await bob.locator('#fullscreen-toggle').click();
-    await bob.locator('#pub-app[data-view-mode="expanded"]').waitFor();
+    await bob.locator('#pub-app[data-view-mode="native"]').waitFor();
     assert.equal(await bobFrame.evaluate(()=>__yt===__beforeFullscreenPlayer&&__yt.getIframe()===__beforeFullscreenFrame),true,'fullscreen layout preserves the existing YouTube player');
     assert.equal(await bobFrame.evaluate(()=>__yt.muted),false,'fullscreen does not change local sound');
     await bob.locator('#fullscreen-toggle').click();

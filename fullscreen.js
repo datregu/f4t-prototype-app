@@ -8,14 +8,23 @@
   const viewport = document.querySelector('.stage-viewport');
   const stage = document.querySelector('.room-stage');
   const canvas = document.querySelector('#room');
+  const embedded = window.parent !== window;
   let mode = null;
   let busy = false;
   let previousOverflow = '';
   let previousScroll = { x: 0, y: 0 };
   let returnFocus = button;
 
+  function canFullscreen() {
+    return typeof root.requestFullscreen === 'function' && document.fullscreenEnabled !== false;
+  }
+
+  function updateButton() {
+    button.disabled = busy || (mode === 'frame' && !canFullscreen());
+  }
+
   function fitRoom() {
-    if (mode && window.innerWidth > 900 && window.innerHeight > 480) {
+    if (mode && window.innerWidth > 760 && window.innerHeight > 480) {
       const width = Math.min(viewport.clientWidth, viewport.clientHeight * canvas.width / canvas.height);
       stage.style.width = `${width}px`;
       stage.style.height = `${width * canvas.height / canvas.width}px`;
@@ -39,19 +48,27 @@
     mode = nextMode;
     root.classList.add('is-immersive');
     root.dataset.viewMode = mode;
-    button.setAttribute('aria-pressed', 'true');
-    button.setAttribute('aria-label', 'Salir de la vista ampliada');
-    button.title = 'Volver a la vista normal';
-    label.textContent = 'Salir';
-    status.hidden = nextMode !== 'expanded';
-    status.textContent = nextMode === 'expanded' ? 'Vista ampliada' : '';
-    status.title = nextMode === 'expanded'
-      ? 'F4T o tu navegador no permiten pantalla completa. Esta vista ocupa el espacio disponible dentro de la app.' : '';
+    const temporary = nextMode !== 'frame';
+    button.setAttribute('aria-pressed', String(temporary));
+    button.setAttribute('aria-label', temporary ? 'Salir de la vista ampliada' : 'Entrar en pantalla completa');
+    button.title = temporary ? 'Volver a la vista anterior'
+      : canFullscreen() ? 'Entrar en pantalla completa' : 'F4T no concede permiso de pantalla completa. El pub ya ocupa todo el iframe.';
+    label.textContent = temporary ? 'Salir' : 'Pantalla completa';
+    status.hidden = nextMode === 'native';
+    status.textContent = nextMode === 'frame' ? 'Ajustado al iframe' : nextMode === 'expanded' ? 'Vista ampliada' : '';
+    status.title = nextMode === 'frame' ? 'La sala se adapta automáticamente a todo el ancho y alto disponibles en F4T.'
+      : nextMode === 'expanded' ? 'El navegador no permite pantalla completa. La vista ocupa el espacio disponible en esta página.' : '';
+    updateButton();
     requestAnimationFrame(fitRoom);
   }
 
   function restore() {
     if (!mode) return;
+    if (embedded) {
+      activate('frame');
+      returnFocus?.focus({ preventScroll: true });
+      return;
+    }
     mode = null;
     root.classList.remove('is-immersive');
     delete root.dataset.viewMode;
@@ -80,18 +97,18 @@
     busy = true;
     button.disabled = true;
     try {
-      if (mode) await exit();
+      if (mode && mode !== 'frame') await exit();
       else {
         previousScroll = { x: window.scrollX, y: window.scrollY };
         returnFocus = document.activeElement;
-        if (typeof root.requestFullscreen !== 'function' || document.fullscreenEnabled === false) activate('expanded');
+        if (!canFullscreen()) activate(embedded ? 'frame' : 'expanded');
         else {
           try {
             await root.requestFullscreen();
             if (document.fullscreenElement === root) activate('native');
           } catch {
             // This changes only our own iframe layout; it does not escape its permissions.
-            activate('expanded');
+            activate(embedded ? 'frame' : 'expanded');
           }
         }
       }
@@ -100,8 +117,8 @@
       status.textContent = 'Pulsa Esc para salir';
     } finally {
       busy = false;
-      button.disabled = false;
-      if (!mode) returnFocus?.focus({ preventScroll: true });
+      updateButton();
+      if (!mode || mode === 'frame') returnFocus?.focus({ preventScroll: true });
     }
   });
 
@@ -110,16 +127,17 @@
     else if (!document.fullscreenElement && mode === 'native') restore();
   });
   window.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || event.isComposing || !mode) return;
+    if (event.key !== 'Escape' || event.isComposing || !mode || mode === 'frame') return;
     if (mode === 'expanded') { event.preventDefault(); restore(); }
     else exit().catch(() => { if (!document.fullscreenElement) restore(); });
   });
   window.addEventListener('f4t:display', event => {
-    if (event.detail === 'MINIMIZED' && mode) exit().catch(() => {
+    if (event.detail === 'MINIMIZED' && mode && mode !== 'frame') exit().catch(() => {
       status.hidden = false;
       status.textContent = 'Pulsa Esc para salir';
     });
   });
   window.addEventListener('resize', fitRoom);
   if ('ResizeObserver' in window) new ResizeObserver(fitRoom).observe(viewport);
+  if (embedded) activate('frame');
 })();

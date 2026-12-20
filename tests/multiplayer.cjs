@@ -70,15 +70,15 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     await alice.locator('.occupancy').getByText('2 visitantes').waitFor();
     await bob.locator('.occupancy').getByText('2 visitantes').waitFor();
     assert.equal(await alice.locator('#chat-send').isEnabled(), true, 'send enabled after handlers are installed');
-    await alice.locator('#chat-note').getByText('Chat listo · v0.9. Escribe y pulsa Enter o Decir.', {exact:true}).waitFor();
+    await alice.locator('#chat-note').getByText('Chat listo · v0.10. Escribe y pulsa Enter o Decir.', {exact:true}).waitFor();
     assert.equal(await alice.locator('.avatar-label').count(), 2);
     assert.equal(await bob.locator('.avatar-label').count(), 2);
     assert.equal(await alice.locator('.avatar-label iframe').count(), 2);
     const aliceName = await alice.locator('.is-me iframe').getAttribute('src');
     assert.equal(new URL(aliceName).searchParams.get('id'), 'alice');
     assert.equal(await alice.locator('.is-me iframe').getAttribute('sandbox'), 'allow-scripts allow-same-origin');
-    await alice.locator('#fullscreen-toggle').click();
-    await alice.locator('#pub-app[data-view-mode="expanded"]').waitFor();
+    await alice.locator('#pub-app[data-view-mode="frame"]').waitFor();
+    assert.equal(await alice.locator('#fullscreen-toggle').isDisabled(),true);
 
     const localX = () => alice.locator('.is-me').evaluate(el => parseFloat(el.style.left));
     const remoteX = () => bob.locator('.avatar-label:not(.is-me)').evaluate(el => parseFloat(el.style.left));
@@ -107,7 +107,6 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     await bob.locator('.speech-bubble').getByText('Esta es mi última frase.', { exact: true }).waitFor();
     assert.equal(await bob.locator('.speech-bubble').count(), 1, 'last phrase replaces previous');
     assert.equal(await alice.locator('form').count(), 0, 'chat does not require sandbox allow-forms');
-    await alice.locator('#fullscreen-toggle').click();
     assert.equal(await alice.locator('#fullscreen-toggle').getAttribute('aria-pressed'),'false');
 
     // Unknown senders, invalid positions and wrong window sources must be ignored.

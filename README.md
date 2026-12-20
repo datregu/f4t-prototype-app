@@ -46,7 +46,7 @@ Los recursos usan rutas relativas, compatibles con el subdirectorio de GitHub Pa
 
 ### Prueba de carga de la versión del chat
 
-El endpoint `https://datregu.github.io/f4t-prototype-app/chat-v4` ofrece otra ruta de entrada para descartar que el navegador conserve el HTML anterior. Esta ruta también sirve la versión actual del bar; debe mostrar `v0.9` junto al nombre de la habitación y «Chat listo · v0.9» bajo el campo antes de enviar. El botón permanece deshabilitado hasta instalar los eventos de envío. Esta entrada utiliza los mismos JavaScript y CSS de la raíz, con rutas relativas y versión de recurso `v=9`.
+El endpoint `https://datregu.github.io/f4t-prototype-app/chat-v4` ofrece otra ruta de entrada para descartar que el navegador conserve el HTML anterior. Esta ruta también sirve la versión actual del bar; debe mostrar `v0.10` junto al nombre de la habitación y «Chat listo · v0.10» bajo el campo antes de enviar. El botón permanece deshabilitado hasta instalar los eventos de envío. Esta entrada utiliza los mismos JavaScript y CSS de la raíz, con rutas relativas y versión de recurso `v=10`.
 
 ## El bar
 
@@ -88,14 +88,17 @@ La TV está sobre la pared del bar en pantallas grandes. En pantallas estrechas 
 
 Referencias de integración: [IFrame Player API](https://developers.google.com/youtube/iframe_api_reference) y [parámetros y dimensiones del reproductor](https://developers.google.com/youtube/player_parameters).
 
-## Pantalla completa
+## Ajuste al iframe y pantalla completa
 
-El botón **⛶ Pantalla completa** solicita la Fullscreen API para el pub completo. En escritorio se ocultan cabecera, introducción y pie; la sala se ajusta al espacio disponible conservando su proporción, con TV y jukebox a la derecha y el chat debajo. La jukebox puede desplazarse de forma independiente.
+Dentro de F4T, el pub ocupa automáticamente el 100% del ancho y el alto de su iframe, desde el punto `(0, 0)`, sin pulsar ningún botón. Se ocultan la cabecera, la introducción y el pie de la página de presentación. No hay un ancho máximo ni márgenes exteriores en esta vista. La sala conserva su proporción y la TV mantiene un área de reproducción de al menos 200 × 200 píxeles.
 
-- En móvil y pantallas bajas se usa una vista vertical con desplazamiento, manteniendo el control de salida visible. Los controles táctiles permanecen sobre la sala.
-- **Salir** o Escape restauran el diseño, foco y desplazamiento anteriores. Al minimizar la app en F4T también se abandona la vista ampliada. El sonido sigue las reglas de la jukebox.
-- F4T y el navegador deben conceder permiso de pantalla completa al iframe (`allow="fullscreen"` o equivalente, sujeto a Permissions Policy). Si no está disponible o se rechaza, la app activa **Vista ampliada** únicamente dentro de su iframe, sin cambiar el tamaño del contenedor de F4T ni acceder a su documento.
-- El cambio es local. No modifica posiciones compartidas, identificadores o reproducción, ni mueve o recrea el iframe de YouTube.
+- A partir de 760 píxeles de ancho y con altura suficiente se usa una columna lateral adaptable para TV y jukebox, con el chat fijo bajo la sala. La jukebox tiene desplazamiento independiente.
+- En contenedores estrechos o bajos se usa una vista vertical con desplazamiento y barra superior fija. Los controles táctiles permanecen sobre la sala.
+- El diseño se recalcula cuando F4T cambia el tamaño de su iframe. No cambia el tamaño del contenedor ni accede al documento de F4T.
+- **⛶ Pantalla completa** sigue disponible si F4T concede permiso a su iframe y el navegador soporta la API. Si no concede el permiso, el botón se deshabilita y la vista ya aparece **Ajustada al iframe**.
+- Al salir de pantalla completa con **Salir** o Escape se vuelve a la vista ajustada al iframe. Escape por sí solo no quita el ajuste automático. Al minimizar F4T se abandona la pantalla completa nativa, manteniendo el ajuste al contenedor pequeño y el silencio de la TV.
+- Fuera de F4T se conserva la página normal de presentación; el botón permite usar pantalla completa o la vista ampliada de la página si la API se rechaza.
+- Los cambios de vista son locales. No modifican posiciones compartidas, identificadores o reproducción, ni mueven o recrean el iframe de YouTube.
 
 Referencia: [Fullscreen API](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API).
 
@@ -121,4 +124,4 @@ La prueba `tests/jukebox.cjs` simula la API oficial de YouTube y dos participant
 
 Se ha comprobado además la carga del reproductor real y la reproducción de un vídeo de prueba desde localhost. La integración con dos personas reales dentro de F4T debe verificarse en la sala.
 
-La prueba `tests/fullscreen.cjs` usa la Fullscreen API real de Chromium dentro de un iframe permitido y verifica el modo ampliado dentro de otro sin permiso. Comprueba salida con botón y Escape, foco, restauración del desplazamiento, rechazo de la API, chat, redimensionado, dimensiones de TV, minimizado y controles táctiles. La prueba de jukebox verifica que entrar y salir no recrea el reproductor ni cambia el sonido local.
+La prueba `tests/fullscreen.cjs` usa la Fullscreen API real de Chromium dentro de un iframe permitido y verifica el ajuste automático a un iframe sin permiso de fullscreen, incluyendo tamaños de 1200 × 700, 840 × 600 y 640 × 900. Comprueba salida con botón y Escape, foco, restauración del desplazamiento, rechazo de la API, chat, redimensionado, dimensiones de TV, minimizado y controles táctiles. La prueba de jukebox verifica que entrar y salir no recrea el reproductor ni cambia el sonido local.

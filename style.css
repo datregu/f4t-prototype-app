@@ -112,11 +112,11 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
 @media (max-width: 600px) { main { padding: 0 13px; } header { height: 70px; } .brand { font-size: 14px; gap: 8px; letter-spacing: .5px; } .brand-icon { width: 30px; height: 30px; font-size: 23px; } .tag { display: none; } .prototype { font-size: 8px; } .intro { padding: 24px 0 18px; } .intro > p:last-child { font-size: 10px; max-width: 300px; } h1 { letter-spacing: -1px; line-height: 1.2; max-width: 310px; } .eyebrow { font-size: 8px; letter-spacing: 2px; } .room-toolbar, .room-footer { padding: 11px; } .room-toolbar strong { letter-spacing: 1px; font-size: 9px; } .scene-label { top: 9px; left: 11px; font-size: 6px; } .hint { max-width: 145px; text-align: right; line-height: 1.5; } .chat-form { padding-left: 12px; padding-right: 12px; gap: 8px; } .chat-form input { font-size: 11px; } .chat-form button { padding: 9px 11px; } .chat-note { padding-left: 12px; padding-right: 12px; font-size: 8px; } footer { align-items: flex-start; font-size: 8px; } footer p { max-width: 110px; margin: 0; text-align: right; line-height: 1.5; } .keyboard-hint .muted { max-width: 90px; line-height: 1.5; } }
 
 /* One layout for native fullscreen and the view expanded within F4T's iframe. */
-main.is-immersive { position: fixed; inset: 0; z-index: 100; max-width: none; width: 100%; height: 100vh; height: 100dvh; min-height: 0; margin: 0; padding: 12px; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: 44px 234px minmax(0, 1fr) 62px 24px; grid-template-areas: 'toolbar toolbar' 'stage tv' 'stage jukebox' 'chat jukebox' 'note jukebox'; overflow: hidden; background: #100c19; }
+main.is-immersive { position: fixed; inset: 0; z-index: 100; max-width: none; width: 100%; height: 100vh; height: 100dvh; min-height: 0; margin: 0; padding: 0; display: grid; gap: 0; grid-template-columns: minmax(0, 1fr) clamp(250px, 28vw, 320px); grid-template-rows: 40px 234px minmax(0, 1fr) 50px 20px; grid-template-areas: 'toolbar toolbar' 'stage tv' 'stage jukebox' 'chat jukebox' 'note jukebox'; overflow: hidden; background: #100c19; }
 .is-immersive > header, .is-immersive > .intro, .is-immersive > footer, .is-immersive .room-footer { display: none; }
 .is-immersive .room-card, .is-immersive .scene { display: contents; }
 .is-immersive .scene::after { display: none; }
-.is-immersive .room-toolbar { grid-area: toolbar; min-width: 0; border: 1px solid #513249; }
+.is-immersive .room-toolbar { grid-area: toolbar; min-width: 0; padding: 5px 10px; border: 1px solid #513249; }
 .is-immersive .stage-viewport { grid-area: stage; min-height: 0; display: grid; place-items: center; overflow: hidden; border: 1px solid #513249; background: radial-gradient(ellipse at center, #28192f, #100c19 85%); }
 .is-immersive .room-stage { flex: none; }
 .is-immersive .pub-tv { grid-area: tv; position: relative; top: auto; left: auto; width: 100%; height: 100%; min-width: 210px; min-height: 234px; margin: 0; box-shadow: 0 0 0 1px #513249; }
@@ -137,10 +137,10 @@ main.is-immersive { position: fixed; inset: 0; z-index: 100; max-width: none; wi
 .is-immersive .sync-button { margin-left: 0; }
 .is-immersive .touch-controls { position: absolute; top: var(--touch-top, 120px); left: var(--touch-left, 25px); z-index: 5; padding: 0; }
 .is-immersive .touch-controls button { width: 35px; height: 32px; background: #25172fe8; }
-@media (max-width: 900px), (max-height: 480px) {
-  main.is-immersive { display: block; padding: 8px; overflow: auto; overscroll-behavior: contain; }
+@media (max-width: 760px), (max-height: 480px) {
+  main.is-immersive { display: block; padding: 0; overflow: auto; overscroll-behavior: contain; }
   .is-immersive .room-card { display: contents; }
-  .is-immersive .room-toolbar { position: sticky; top: -8px; z-index: 10; padding: 8px 10px; min-height: 44px; }
+  .is-immersive .room-toolbar { position: sticky; top: 0; z-index: 10; padding: 5px 8px; min-height: 40px; }
   .is-immersive .scene { display: block; }
   .is-immersive .stage-viewport { display: block; height: auto; border: 0; }
   .is-immersive .room-stage { width: 100%; height: auto; }
