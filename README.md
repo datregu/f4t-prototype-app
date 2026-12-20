@@ -1,4 +1,4 @@
-# After Hours · F4T
+# F4T Pub · F4T
 
 Prototipo de un bar cyberpunk compartido con avatares dibujados en Canvas. HTML, CSS y JavaScript, sin dependencias de ejecución ni compilación.
 
@@ -49,7 +49,7 @@ El endpoint `https://datregu.github.io/f4t-prototype-app/chat-v4` ofrece otra ru
 
 ## El bar
 
-La entrada `https://datregu.github.io/f4t-prototype-app/bar/` muestra **After Hours**, un bar de pixel art inspirado en los ambientes nocturnos de VA-11 Hall-A, con gráficos propios dibujados en Canvas: barra, botellas retroiluminadas, taburetes, reservado, terminal, gato y ciudad lluviosa tras la ventana.
+La entrada `https://datregu.github.io/f4t-prototype-app/bar/` muestra **F4T Pub**, un bar de pixel art inspirado en los ambientes nocturnos de VA-11 Hall-A, con gráficos propios dibujados en Canvas: barra, botellas retroiluminadas, taburetes, reservado, terminal, gato y ciudad lluviosa tras la ventana.
 
 - Endpoint de desarrollo en F4T: `https://datregu.github.io/f4t-prototype-app/bar`.
 - La raíz y `chat-v4` también apuntan al diseño actual. Todas las personas deben entrar en la misma sesión de la app.

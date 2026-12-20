@@ -236,7 +236,7 @@
       rect(108, y, 427, 2, '#75dfd4');
       rect(109, y + 7, 425, 5, '#38878920');
     }
-    neon('AFTER HOURS', 324, 76, '#ff83bd', 29);
+    neon('F4T PUB', 324, 76, '#ff83bd', 29);
     // A rainy city outside: layered silhouettes and a few lit windows.
     rect(617, 78, 248, 160, '#090c1c');
     rect(625, 85, 232, 147, '#29243d');
