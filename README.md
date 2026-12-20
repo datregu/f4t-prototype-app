@@ -1,6 +1,6 @@
-# El salón · F4T
+# After Hours · F4T
 
-Prototipo de una habitación compartida con avatares dibujados en Canvas. HTML, CSS y JavaScript, sin dependencias de ejecución ni compilación.
+Prototipo de un bar cyberpunk compartido con avatares dibujados en Canvas. HTML, CSS y JavaScript, sin dependencias de ejecución ni compilación.
 
 Abre `index.html` en un navegador moderno. También puedes servir esta carpeta con `python3 -m http.server 8000` y visitar `http://localhost:8000`.
 
@@ -12,7 +12,7 @@ Abre `index.html` en un navegador moderno. También puedes servir esta carpeta c
 - Botón ↺ para volver al centro.
 - Campo de chat y Enter o «Decir» para mostrar una frase sobre tu avatar.
 
-El avatar permanece dentro del suelo y adapta su dirección y animación al movimiento. Los gráficos se dibujan en el código; las fuentes de Google son opcionales y tienen alternativas locales.
+El avatar permanece dentro de la zona despejada delante de la barra y adapta su dirección y animación al movimiento. Los gráficos se dibujan en el código; las fuentes de Google son opcionales y tienen alternativas locales.
 
 ## Prueba dentro de Free4Talk
 
@@ -45,7 +45,18 @@ Los recursos usan rutas relativas, compatibles con el subdirectorio de GitHub Pa
 
 ### Prueba de carga de la versión del chat
 
-El endpoint `https://datregu.github.io/f4t-prototype-app/chat-v4` ofrece otra ruta de entrada para descartar que el navegador conserve el HTML anterior. Debe mostrar `v0.4` junto al nombre de la habitación y «Chat listo · v0.4» bajo el campo antes de enviar. El botón permanece deshabilitado hasta instalar los eventos de envío. Esta entrada utiliza los mismos JavaScript y CSS de la raíz, con rutas relativas y versión de recurso `v=4`.
+El endpoint `https://datregu.github.io/f4t-prototype-app/chat-v4` ofrece otra ruta de entrada para descartar que el navegador conserve el HTML anterior. Esta ruta también sirve la versión actual del bar; debe mostrar `v0.5` junto al nombre de la habitación y «Chat listo · v0.5» bajo el campo antes de enviar. El botón permanece deshabilitado hasta instalar los eventos de envío. Esta entrada utiliza los mismos JavaScript y CSS de la raíz, con rutas relativas y versión de recurso `v=5`.
+
+## El bar
+
+La entrada `https://datregu.github.io/f4t-prototype-app/bar/` muestra **After Hours**, un bar de pixel art inspirado en los ambientes nocturnos de VA-11 Hall-A, con gráficos propios dibujados en Canvas: barra, botellas retroiluminadas, taburetes, reservado, terminal, gato y ciudad lluviosa tras la ventana.
+
+- Endpoint de desarrollo en F4T: `https://datregu.github.io/f4t-prototype-app/bar`.
+- La raíz y `chat-v4` también apuntan al diseño actual. Todas las personas deben entrar en la misma sesión de la app.
+- La decoración está fuera de la zona de paso; no hay interacción con muebles.
+- El escenario se dibuja una vez y se reutiliza en cada fotograma. La lluvia se anima sobre el fondo y respeta la preferencia del sistema de reducir movimiento.
+- Los perfiles y sus nombres se muestran con texto claro sobre fondo oscuro, y los globos tienen fondo claro para facilitar la lectura.
+- No se utilizan imágenes, música ni sprites del juego de referencia. No se reproduce audio ni se añaden dependencias.
 
 ## Verificación
 
@@ -58,7 +69,7 @@ Para ejecutarla con Playwright instalado en una carpeta temporal:
 ```bash
 npm install --prefix /tmp/f4t-browser-check --no-package-lock playwright
 NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/multiplayer.cjs
-APP_ENTRY=chat-v4/index.html NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/multiplayer.cjs
+APP_ENTRY=bar/index.html NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/multiplayer.cjs
 ```
 
 Usa `/usr/bin/chromium` por defecto; puedes indicar otro ejecutable mediante `CHROME_PATH`. La comprobación final con dos personas dentro de una sala real de F4T sigue siendo necesaria.

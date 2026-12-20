@@ -5,8 +5,8 @@
   const ctx = canvas.getContext('2d');
   const keys = new Set();
   const heldPointers = new Map();
-  const bounds = { left: 110, right: 850, top: 240, bottom: 540 };
-  const player = { x: 480, y: 390, direction: 'down', walking: false, step: 0 };
+  const bounds = { left: 110, right: 850, top: 344, bottom: 540 };
+  const player = { x: 480, y: 438, direction: 'down', walking: false, step: 0 };
   const bridge = window.F4T;
   const remotes = new Map();
   const labels = new Map();
@@ -35,7 +35,7 @@
 
   function spawn(id) {
     const hash = idHash(id);
-    return { x: 220 + hash % 520, y: 300 + Math.floor(hash / 520) % 180 };
+    return { x: 220 + hash % 520, y: 375 + Math.floor(hash / 520) % 125 };
   }
 
   function ensureLabel(id) {
@@ -145,66 +145,194 @@
     ctx.fillRect(x, y, w, h);
   }
 
-  function plant(x, y) {
-    ctx.fillStyle = '#59664925';
-    ctx.beginPath(); ctx.ellipse(x + 4, y + 3, 23, 8, 0, 0, Math.PI * 2); ctx.fill();
-    rect(x - 13, y - 25, 26, 22, '#b67450');
-    rect(x - 16, y - 29, 32, 7, '#cd9166');
-    rect(x - 3, y - 68, 6, 40, '#5e7950');
-    rect(x - 22, y - 61, 20, 10, '#7b9660');
-    rect(x - 15, y - 51, 15, 11, '#658451');
-    rect(x + 3, y - 73, 16, 11, '#799b60');
-    rect(x + 3, y - 56, 23, 10, '#54774b');
-    rect(x - 10, y - 82, 13, 17, '#6c8c53');
+  let backdrop = null;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function neon(text, x, y, color, size = 20) {
+    ctx.save();
+    ctx.font = `bold ${size}px monospace`;
+    ctx.textAlign = 'center';
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+    ctx.shadowBlur = 0;
+    ctx.restore();
   }
 
-  function drawRoom() {
-    rect(0, 0, 960, 600, '#cdd7be');
-    // A compact room framed by a soft green backdrop.
-    rect(92, 178, 782, 384, '#849a7025');
-    rect(80, 84, 800, 132, '#e8e7d0');
-    rect(80, 204, 800, 12, '#aeb89b');
-    rect(80, 216, 800, 340, '#d7c6a1');
-    for (let row = 0; row < 10; row++) {
-      const y = 216 + row * 34;
-      rect(80, y, 800, 1, '#beae8b');
-      for (let x = 80 + (row % 2 ? 80 : 0); x < 880; x += 160) {
-        rect(x, y, 1, 34, '#beae8b');
+  function bottle(x, y, color, height) {
+    rect(x + 3, y - height - 7, 5, 8, color);
+    rect(x + 2, y - height - 8, 7, 3, '#d6c5d2');
+    rect(x, y - height, 12, height, color);
+    rect(x + 2, y - height + 3, 2, height - 5, '#ffffff40');
+    rect(x + 2, y - 10, 8, 5, '#f4e3c2b0');
+  }
+
+  function stool(x) {
+    ctx.fillStyle = '#09071380';
+    ctx.beginPath(); ctx.ellipse(x + 4, 328, 25, 7, 0, 0, Math.PI * 2); ctx.fill();
+    rect(x - 3, 297, 6, 28, '#55516f');
+    rect(x - 15, 322, 30, 5, '#71657f');
+    rect(x - 17, 308, 34, 3, '#8e7590');
+    rect(x - 22, 286, 44, 13, '#29203c');
+    rect(x - 22, 283, 44, 9, '#b14d76');
+    rect(x - 17, 283, 34, 3, '#ef83a3');
+  }
+
+  function drawRain(time) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(631, 91, 220, 136); ctx.clip();
+    for (let i = 0; i < 36; i++) {
+      const x = 629 + (i * 43) % 236;
+      const y = 81 + ((i * 29 + time * 0.075) % 157);
+      rect(x, y, 1, 8 + i % 9, i % 3 ? '#b1c8ef30' : '#f783ca50');
+      rect(x - 1, y + 8 + i % 9, 1, 2, '#c3a9ed30');
+    }
+    ctx.restore();
+  }
+
+  function drawRoom(time) {
+    if (backdrop) {
+      ctx.drawImage(backdrop, 0, 0);
+      drawRain(reducedMotion.matches ? 0 : time);
+      return;
+    }
+    ctx.imageSmoothingEnabled = false;
+    rect(0, 0, 960, 600, '#0f0b1b');
+    const ambient = ctx.createRadialGradient(450, 200, 30, 450, 280, 550);
+    ambient.addColorStop(0, '#32203f'); ambient.addColorStop(1, '#100c1b');
+    ctx.fillStyle = ambient; ctx.fillRect(0, 0, 960, 600);
+    // Recessed brick wall and the floor of a tiny midnight bar.
+    rect(64, 59, 832, 240, '#21172c');
+    for (let y = 66; y < 285; y += 20) {
+      rect(65, y, 830, 1, '#39263e');
+      for (let x = 64 + (y % 40 ? 0 : 32); x < 894; x += 64) rect(x, y, 1, 20, '#39263e');
+    }
+    rect(64, 285, 832, 275, '#201c30');
+    for (let row = 0; row < 11; row++) {
+      const y = 286 + row * 25;
+      for (let col = 0; col < 17; col++) {
+        const x = 65 + col * 49;
+        if ((row + col) % 2) rect(x, y, 48, 24, '#252034');
+        rect(x, y + 24, 49, 1, '#3a2b47');
+        rect(x + 48, y, 1, 25, '#34283f');
+        if ((row * 17 + col * 7) % 19 === 0) rect(x + 5, y + 12, 19, 1, '#51415d');
       }
     }
-    rect(80, 556, 800, 8, '#b1a17f');
-    // Window and a little slice of the outside.
-    rect(161, 99, 132, 98, '#bec5ab');
-    rect(167, 103, 120, 84, '#a8c9c1');
-    rect(173, 109, 108, 72, '#c1d9cb');
-    rect(173, 154, 108, 27, '#9eb692');
-    rect(173, 163, 46, 18, '#86a67f');
-    rect(233, 146, 48, 35, '#90ad83');
-    rect(224, 105, 6, 80, '#eeeacf');
-    rect(170, 142, 113, 5, '#eeeacf');
-    rect(157, 187, 140, 10, '#f4ecd2');
-    // Framed wall art.
-    rect(682, 115, 59, 65, '#b19b77');
-    rect(687, 120, 49, 55, '#f4ecd4');
-    rect(698, 143, 12, 22, '#79956a');
-    rect(711, 136, 13, 29, '#9baf7d');
-    rect(707, 128, 9, 9, '#dca46c');
-    // A rug with an open, walkable center.
-    rect(330, 330, 300, 144, '#b3ad872e');
-    rect(327, 324, 300, 144, '#b6bf95');
-    rect(334, 331, 286, 130, '#c7ceaa');
-    ctx.strokeStyle = '#a4b082'; ctx.lineWidth = 2;
-    ctx.strokeRect(345, 342, 264, 108);
-    for (let y = 334; y < 465; y += 9) { rect(321, y, 6, 2, '#aab78e'); rect(627, y, 6, 2, '#aab78e'); }
-    plant(121, 233);
-    plant(833, 233);
+    rect(64, 280, 832, 5, '#a3478e');
+    rect(64, 285, 832, 2, '#ec7db83a');
+    rect(64, 560, 832, 8, '#090812');
+    rect(64, 560, 832, 2, '#664069');
+    // Backlit shelves, each bottle drawn from small rectangles.
+    rect(107, 89, 428, 125, '#0c1020');
+    for (const y of [145, 202]) {
+      rect(110, y - 44, 422, 43, '#153647');
+      rect(110, y - 43, 422, 3, '#286475');
+      for (let i = 0; i < 18; i++) {
+        const colors = ['#60c2b8', '#bd71b7', '#729bbd', '#d2a264', '#85a97f'];
+        bottle(122 + i * 22, y - 6, colors[i % 5], 17 + (i * 7) % 15);
+      }
+      rect(103, y, 437, 7, '#211b32');
+      rect(108, y, 427, 2, '#75dfd4');
+      rect(109, y + 7, 425, 5, '#38878920');
+    }
+    neon('AFTER HOURS', 324, 76, '#ff83bd', 29);
+    // A rainy city outside: layered silhouettes and a few lit windows.
+    rect(617, 78, 248, 160, '#090c1c');
+    rect(625, 85, 232, 147, '#29243d');
+    rect(631, 91, 220, 136, '#252440');
+    const buildingHeights = [82, 110, 63, 124, 92, 67, 111];
+    buildingHeights.forEach((height, i) => {
+      const x = 633 + i * 33;
+      rect(x, 227 - height, 29, height, i % 2 ? '#17192c' : '#1c1c33');
+      rect(x + 6, 222 - height, 2, 5, '#7f4b78');
+      for (let row = 0; row < Math.floor(height / 12) - 1; row++) {
+        for (let col = 0; col < 3; col++) {
+          if ((row * 7 + col * 3 + i) % 4) rect(x + 5 + col * 7, 236 - height + row * 12, 3, 5,
+            (row + i) % 3 ? '#557e9380' : '#dc8caa90');
+        }
+      }
+    });
+    rect(753, 114, 7, 49, '#e377b2');
+    rect(755, 117, 2, 42, '#ffd0e8');
+    rect(813, 166, 25, 11, '#c14e92');
+    rect(816, 170, 18, 2, '#f7bdd6');
+    rect(738, 87, 5, 144, '#3a314e');
+    rect(625, 224, 232, 8, '#51405e');
+    rect(618, 236, 247, 5, '#8b5580');
+    // A warm pendant balances the cold neon.
+    rect(571, 60, 2, 64, '#73617d');
+    rect(551, 123, 42, 6, '#483449');
+    rect(544, 129, 56, 9, '#b87868');
+    rect(551, 138, 42, 4, '#ffd39b');
+    const lamp = ctx.createRadialGradient(572, 146, 2, 572, 146, 95);
+    lamp.addColorStop(0, '#f6bc6a30'); lamp.addColorStop(1, '#f6bc6a00');
+    ctx.fillStyle = lamp; ctx.fillRect(477, 138, 190, 110);
+    // Bar top, inset burgundy panels, footrail and chrome stools.
+    rect(98, 231, 524, 53, '#352036');
+    for (let x = 108; x < 615; x += 84) {
+      rect(x, 237, 74, 38, '#54293f');
+      rect(x + 4, 242, 66, 2, '#6d3656');
+      rect(x + 7, 249, 2, 20, '#8b4262');
+    }
+    rect(91, 213, 540, 20, '#171426');
+    rect(95, 211, 532, 5, '#8c6b8c');
+    rect(94, 229, 535, 3, '#ee80b3');
+    rect(94, 232, 535, 5, '#e67bb52a');
+    rect(104, 283, 514, 6, '#171422');
+    rect(120, 292, 481, 3, '#b18178');
+    rect(128, 284, 3, 10, '#8d6a78'); rect(590, 284, 3, 10, '#8d6a78');
+    [181, 307, 433, 559].forEach(stool);
+    // Glassware, a till, and a quiet cat at the end of the counter.
+    rect(147, 195, 32, 16, '#6c6379'); rect(151, 196, 24, 9, '#72bcbf');
+    rect(154, 198, 12, 2, '#bbf6d4'); rect(161, 206, 3, 6, '#50445f');
+    rect(267, 193, 16, 5, '#e7bdd1'); rect(270, 198, 10, 6, '#df82a4');
+    rect(274, 204, 2, 7, '#d6b8d2'); rect(269, 210, 12, 2, '#d6b8d2');
+    bottle(376, 210, '#8ac1ba', 20);
+    rect(402, 191, 11, 21, '#a9a4c2'); rect(405, 188, 5, 3, '#d9c9de');
+    rect(569, 199, 26, 12, '#171323'); rect(579, 190, 16, 13, '#171323');
+    rect(579, 186, 4, 6, '#171323'); rect(591, 186, 4, 6, '#171323');
+    rect(582, 195, 2, 2, '#a8efbf'); rect(590, 195, 2, 2, '#a8efbf');
+    rect(563, 205, 9, 4, '#171323');
+    // Booth and side table, kept outside the walkable floor.
+    rect(716, 261, 150, 43, '#1a1424');
+    rect(721, 258, 140, 27, '#67344d');
+    rect(726, 261, 130, 3, '#a05a78');
+    for (let x = 730; x < 855; x += 30) rect(x, 267, 2, 14, '#4d263e');
+    rect(717, 286, 148, 17, '#8e4564');
+    rect(721, 289, 140, 3, '#b36982');
+    rect(719, 304, 8, 14, '#15101e'); rect(854, 304, 8, 14, '#15101e');
+    rect(756, 310, 71, 7, '#96728f'); rect(788, 316, 6, 13, '#443b57');
+    rect(771, 328, 39, 3, '#63506d');
+    rect(779, 301, 6, 9, '#91c4c6'); rect(779, 304, 6, 4, '#e086a5');
+    // An old terminal beside the bar.
+    rect(84, 252, 43, 75, '#121222'); rect(88, 257, 35, 29, '#3a3455');
+    rect(92, 261, 27, 21, '#133b46'); rect(96, 266, 18, 2, '#6fcec6');
+    rect(96, 272, 12, 2, '#82aaab'); rect(88, 290, 35, 7, '#5d3e64');
+    rect(93, 291, 5, 3, '#f17cb4'); rect(116, 291, 3, 3, '#81e2db');
+    rect(91, 303, 29, 18, '#242038');
+    for (let y = 306; y < 319; y += 4) rect(95, y, 20, 1, '#47354f');
+    // Soft pools of reflected neon on the walkable tiles.
+    for (const [x, y, color] of [[342, 342, '#f465b01b'], [744, 349, '#78d8e51a']]) {
+      const glow = ctx.createRadialGradient(x, y, 4, x, y, 190);
+      glow.addColorStop(0, color); glow.addColorStop(1, '#00000000');
+      ctx.fillStyle = glow; ctx.fillRect(65, 288, 830, 271);
+    }
+    rect(192, 377, 430, 2, '#bd65922b');
+    rect(258, 403, 220, 1, '#d87aa12b');
+    rect(713, 386, 83, 2, '#75d9df28');
+    neon('STAY A LITTLE LONGER.', 481, 588, '#897492', 10);
+    backdrop = document.createElement('canvas');
+    backdrop.width = 960; backdrop.height = 600;
+    backdrop.getContext('2d').drawImage(canvas, 0, 0);
+    drawRain(reducedMotion.matches ? 0 : time);
   }
 
   function drawAvatar(avatar, id, time) {
     const moving = avatar.walking;
     const stride = moving ? Math.sin(avatar.step) : 0;
     const bounce = moving ? Math.abs(stride) * 2 : Math.sin(time / 650) * 0.6;
-    ctx.fillStyle = '#46543b35';
+    ctx.fillStyle = '#08051090';
     ctx.beginPath(); ctx.ellipse(avatar.x, avatar.y + 2, 17, 6, 0, 0, Math.PI * 2); ctx.fill();
     ctx.save();
     ctx.translate(Math.round(avatar.x), Math.round(avatar.y - bounce));
@@ -265,9 +393,9 @@
       player.direction = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
       player.step += dt * 13;
     }
-    drawRoom();
+    drawRoom(time);
     if (destination) {
-      ctx.strokeStyle = '#6f865e88'; ctx.lineWidth = 2;
+      ctx.strokeStyle = '#77e5e9bb'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(destination.x, destination.y, 10, 5, 0, 0, Math.PI * 2); ctx.stroke();
     }
     if (bridge.state.ready) {
@@ -322,7 +450,7 @@
   });
   document.querySelector('#reset').addEventListener('click', () => {
     releaseControls(); destination = null;
-    Object.assign(player, { x: 480, y: 390, direction: 'down', walking: false, step: 0 });
+    Object.assign(player, { x: 480, y: 438, direction: 'down', walking: false, step: 0 });
   });
   const chatInput = document.querySelector('#chat-input');
   chatInput.addEventListener('focus', () => { releaseControls(); destination = null; });
@@ -351,7 +479,7 @@
     sendChat();
   });
   document.querySelector('#chat-send').disabled = false;
-  document.querySelector('#chat-note').textContent = 'Chat listo · v0.4. Escribe y pulsa Enter o Decir.';
+  document.querySelector('#chat-note').textContent = 'Chat listo · v0.5. Escribe y pulsa Enter o Decir.';
   requestAnimationFrame(frame);
   bridge.connect();
 })();

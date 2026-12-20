@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#100c19" />
+    <title>After Hours · F4T</title>
+    <link rel="stylesheet" href="../style.css?v=5" />
+    <link rel="icon" type="image/png" href="../icon.png" />
+    <script src="../free4talk.js?v=5" defer></script>
+    <script src="../app.js?v=5" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="brand" href="./" aria-label="After Hours, inicio"><span class="brand-icon">a.</span> AFTER HOURS<span class="tag">F4T SOCIAL CLUB</span></a>
+        <span class="prototype"><span></span> Prototipo local</span>
+      </header>
+      <section class="intro">
+        <p class="eyebrow">NIGHT SHIFT / CANAL ABIERTO</p>
+        <h1>Fuera llueve. Dentro, hablamos.</h1>
+        <p>Un bar al final de la ciudad. Siempre queda sitio para una conversación.</p>
+      </section>
+      <section class="room-card" aria-label="Habitación interactiva">
+        <div class="room-toolbar"><div><span class="live-dot"></span><strong>After Hours</strong><span class="room-number">v0.5</span></div><span class="occupancy">1 visitante</span></div>
+        <div class="scene">
+          <canvas id="room" width="960" height="600" tabindex="0" aria-label="Sala con tu avatar. Usa las flechas, WASD o haz clic para moverte."></canvas>
+          <div id="avatar-labels" class="avatar-labels"></div>
+          <div class="scene-label"><span>✦</span> DISTRITO 09 · 03:17 AM</div>
+          <button id="reset" class="reset" type="button" title="Volver al centro" aria-label="Volver al centro">↺</button>
+        </div>
+        <div class="room-footer"><span><span class="you-dot"></span> Tú <span class="muted">· en el bar</span></span><span class="hint">Haz clic en el suelo para caminar <span>↗</span></span></div>
+        <div id="chat-controls" class="chat-form" role="group" aria-label="Chat de la habitación">
+          <label for="chat-input" class="sr-only">Mensaje para la habitación</label>
+          <span class="chat-icon" aria-hidden="true">↳</span>
+          <input id="chat-input" name="message" maxlength="160" placeholder="Di algo. La noche es larga…" aria-describedby="chat-note" autocomplete="off" enterkeyhint="send" />
+          <button id="chat-send" type="button" disabled>Decir <span aria-hidden="true">↵</span></button>
+        </div>
+        <p id="chat-note" class="chat-note" role="status">Cargando chat v0.5…</p>
+      </section>
+      <footer>
+        <div class="keyboard-hint"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span><span class="muted">o las flechas para moverte</span></div>
+        <p>Buenas conversaciones, hasta que amanezca.</p>
+      </footer>
+      <div class="touch-controls" aria-label="Controles de movimiento"><button data-direction="up" aria-label="Arriba">↑</button><div><button data-direction="left" aria-label="Izquierda">←</button><button data-direction="down" aria-label="Abajo">↓</button><button data-direction="right" aria-label="Derecha">→</button></div></div>
+    </main>
+  </body>
+</html>

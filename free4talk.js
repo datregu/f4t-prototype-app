@@ -32,7 +32,7 @@
       const iframe = document.createElement('iframe');
       const params = new URLSearchParams({
         type: 'name', id, fontSize: '12px', fontWeight: '600',
-        fontFamily: 'sans-serif', color: '#334b3c', textAlign: 'center',
+        fontFamily: 'sans-serif', color: '#eedcf6', textAlign: 'center',
         lineHeight: '22px', width: '100%', whiteSpace: 'nowrap',
         overflow: 'hidden', textOverflow: 'ellipsis',
       });

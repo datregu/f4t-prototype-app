@@ -50,11 +50,13 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
       if (url.href === harnessUrl) return route.fulfill({ contentType: 'text/html', body: harness });
       if (url.origin === 'https://www.free4talk.com' && url.pathname === '/external-app-client.html') {
         const name = url.searchParams.get('id') === 'alice' ? 'Alice' : 'Bob';
-        return route.fulfill({ contentType: 'text/html', body: `<body style="margin:0;text-align:center;font:600 12px/22px sans-serif;color:#334b3c">${name}</body>` });
+        const requestedColor = url.searchParams.get('color');
+        const color = /^#[0-9a-f]{6}$/i.test(requestedColor) ? requestedColor : '#eedcf6';
+        return route.fulfill({ contentType: 'text/html', body: `<html style="background:transparent"><body style="background:transparent;margin:0;text-align:center;font:600 12px/22px sans-serif;color:${color}">${name}</body></html>` });
       }
       if (url.origin === appOrigin) {
         const name = url.pathname.replace('/f4t-prototype-app/', '');
-        if (!['index.html', 'chat-v4/index.html', 'app.js', 'free4talk.js', 'style.css', 'icon.png'].includes(name)) return route.abort();
+        if (!['index.html', 'chat-v4/index.html', 'bar/index.html', 'app.js', 'free4talk.js', 'style.css', 'icon.png'].includes(name)) return route.abort();
         const types = { '.js': 'application/javascript', '.css': 'text/css', '.html': 'text/html', '.png': 'image/png' };
         return route.fulfill({ contentType: types[path.extname(name)], body: await fs.readFile(path.join(root, name)) });
       }
@@ -66,7 +68,7 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     await alice.locator('.occupancy').getByText('2 visitantes').waitFor();
     await bob.locator('.occupancy').getByText('2 visitantes').waitFor();
     assert.equal(await alice.locator('#chat-send').isEnabled(), true, 'send enabled after handlers are installed');
-    await alice.locator('#chat-note').getByText('Chat listo · v0.4. Escribe y pulsa Enter o Decir.', {exact:true}).waitFor();
+    await alice.locator('#chat-note').getByText('Chat listo · v0.5. Escribe y pulsa Enter o Decir.', {exact:true}).waitFor();
     assert.equal(await alice.locator('.avatar-label').count(), 2);
     assert.equal(await bob.locator('.avatar-label').count(), 2);
     assert.equal(await alice.locator('.avatar-label iframe').count(), 2);
@@ -139,6 +141,7 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     await page.locator('#chat-input').press('Enter');
     await page.locator('.speech-bubble').getByText('Una prueba en solitario.', {exact:true}).waitFor();
     assert.equal(await page.locator('.avatar-label').count(),1);
+    await page.screenshot({path:'/tmp/f4t-bar-desktop.png',fullPage:true});
     await page.setViewportSize({width:390,height:844});
     await page.screenshot({path:'/tmp/f4t-mobile-chat.png',fullPage:true});
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal overflow');
