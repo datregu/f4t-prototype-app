@@ -79,7 +79,7 @@ async function eventually(check, message) {
       if(url.origin==='https://www.free4talk.com'&&url.pathname==='/external-app-client.html')return route.fulfill({contentType:'text/html',body:'<body style="margin:0;background:transparent;color:#eedcf6;text-align:center;font:12px/22px sans-serif">'+(url.searchParams.get('id')==='alice'?'Alice':'Bob')+'</body>'});
       if(url.origin===origin){
         const name=url.pathname.replace('/f4t-prototype-app/','');
-        if(!['index.html','bar/index.html','app.js','avatar.js','appearance.js','jukebox.js', 'fullscreen.js','free4talk.js','style.css','icon.png'].includes(name))return route.abort();
+        if(!['index.html','bar/index.html','seating.js','app.js','avatar.js','appearance.js','jukebox.js', 'fullscreen.js','free4talk.js','style.css','icon.png'].includes(name))return route.abort();
         const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png'};
         return route.fulfill({contentType:types[path.extname(name)],body:await fs.readFile(path.join(root,name))});
       }
@@ -127,6 +127,14 @@ async function eventually(check, message) {
     assert.equal(await bobFrame.evaluate(()=>__yt.muted),false,'fullscreen does not change local sound');
     await bob.locator('#fullscreen-toggle').click();
     assert.equal(await bobFrame.evaluate(()=>__yt.id),'M7lc1UVf-VE','video survives fullscreen exit');
+
+    // Seating must preserve the player instance, timeline and local audio settings.
+    await eventually(()=>bobFrame.evaluate(()=>pubSeating.view().ready),'seats synchronized');
+    await bobFrame.evaluate(()=>{window.__beforeSeatPlayer=__yt;window.__beforeSeatTime=__yt.getCurrentTime();pubSeating.request('bar-1');});
+    await eventually(()=>bobFrame.evaluate(()=>Boolean(pubSeating.seatOf('bob'))),'guest seated during video');
+    await bob.locator('#stand-up').click();
+    await eventually(()=>bobFrame.evaluate(()=>!pubSeating.seatOf('bob')),'guest stood during video');
+    assert.equal(await bobFrame.evaluate(()=>__yt===__beforeSeatPlayer&&__yt.getCurrentTime()>=__beforeSeatTime&&!__yt.muted),true,'seating preserves playback and local sound');
 
     // Shared controls, including restarting the same video at time zero.
     await page.waitForTimeout(350);

@@ -100,8 +100,9 @@
     const hair = options.hairColor.find(option => option.id === look.hairColor) || options.hairColor[1];
     const shirt = options.shirtColor.find(option => option.id === look.shirtColor) || options.shirtColor[0];
     const shoe = options.shoes.find(option => option.id === look.shoes) || options.shoes[0];
-    const stride = avatar.walking ? Math.sin(avatar.step || 0) : 0;
-    const bounce = avatar.walking ? Math.abs(stride) * 2 : Math.sin(time / 650) * 0.6;
+    const seated=Boolean(avatar.seat);
+    const stride = avatar.walking && !seated ? Math.sin(avatar.step || 0) : 0;
+    const bounce = seated ? 0 : avatar.walking ? Math.abs(stride) * 2 : Math.sin(time / 650) * 0.6;
     const foot = Math.round(stride * 4);
     const back = avatar.direction === 'up';
     const offset = avatar.direction === 'left' ? -3 : avatar.direction === 'right' ? 3 : 0;
@@ -110,16 +111,21 @@
 
     ctx.save();
     ctx.fillStyle = '#08051090';
-    ctx.beginPath();ctx.ellipse(avatar.x,avatar.y+2,17,6,0,0,Math.PI*2);ctx.fill();
+    if (!seated) {ctx.beginPath();ctx.ellipse(avatar.x,avatar.y+2,17,6,0,0,Math.PI*2);ctx.fill();}
     ctx.translate(Math.round(avatar.x),Math.round(avatar.y-bounce));
     if (look.hair === 'long') {
       rect(-15,-65,30,39,hair.shade);rect(-12,-63,24,39,hair.color);
       rect(-15,-32,7,9,hair.shade);rect(8,-32,7,9,hair.shade);
     }
     // Legs and independently animated sneakers.
-    rect(-10,-16,8,14+foot,gothic?'#302637':'#3f4b51');
-    rect(2,-16,8,14-foot,gothic?'#302637':'#3f4b51');
-    for (const [x,y] of [[-12,-5+foot],[2,-5-foot]]) {
+    if(seated){
+      rect(-13,-17,26,8,gothic?'#302637':'#3f4b51');
+      rect(-13,-10,8,12,gothic?'#302637':'#3f4b51');rect(5,-10,8,12,gothic?'#302637':'#3f4b51');
+    }else{
+      rect(-10,-16,8,14+foot,gothic?'#302637':'#3f4b51');
+      rect(2,-16,8,14-foot,gothic?'#302637':'#3f4b51');
+    }
+    for (const [x,y] of (seated?[[-15,0],[4,0]]:[[-12,-5+foot],[2,-5-foot]])) {
       rect(x,y,11,6,shoe.color);rect(x,y+4,11,2,look.shoes==='black'?'#9b93ab':'#c6cad1');
       rect(x+3,y+1,4,1,look.shoes==='neon'?'#e7fffb':'#ffffff88');
       if (look.shoes==='neon') rect(x,y+4,11,2,'#d58bde');
@@ -133,6 +139,7 @@
       rect(-1,-33,2,16,'#b3779d');
       for (let y=-30;y<-17;y+=5) {rect(-4,y,3,2,'#d5a5bf');rect(1,y,3,2,'#d5a5bf');}
       rect(-12,-18,24,8,'#292032');rect(-15,-11,30,7,'#34253c');
+      if(seated){rect(-16,-17,32,5,'#51334e');rect(-14,-12,28,2,'#b3779d');}
       rect(-17,-6,34,4,'#211b2c');
       for (let x=-14;x<15;x+=5) rect(x,-5,2,2,'#bda4c9');
       rect(-12,-20-foot/2,3,3,'#bda4c9');rect(10,-20+foot/2,3,3,'#bda4c9');

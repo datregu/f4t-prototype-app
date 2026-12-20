@@ -47,7 +47,7 @@ Los recursos usan rutas relativas, compatibles con el subdirectorio de GitHub Pa
 
 ### Prueba de carga de la versión del chat
 
-El endpoint `https://datregu.github.io/f4t-prototype-app/chat-v4` ofrece otra ruta de entrada para descartar que el navegador conserve el HTML anterior. Esta ruta también sirve la versión actual del bar; debe mostrar `v0.11` junto al nombre de la habitación y «Chat listo · v0.11» bajo el campo antes de enviar. El botón permanece deshabilitado hasta instalar los eventos de envío. Esta entrada utiliza los mismos JavaScript y CSS de la raíz, con rutas relativas y versión de recurso `v=11`.
+El endpoint `https://datregu.github.io/f4t-prototype-app/chat-v4` ofrece otra ruta de entrada para descartar que el navegador conserve el HTML anterior. Esta ruta también sirve la versión actual del bar; debe mostrar `v0.12` junto al nombre de la habitación y «Chat listo · v0.12» bajo el campo antes de enviar. El botón permanece deshabilitado hasta instalar los eventos de envío. Esta entrada utiliza los mismos JavaScript y CSS de la raíz, con rutas relativas y versión de recurso `v=12`.
 
 ## El bar
 
@@ -146,3 +146,13 @@ Se ha comprobado además la carga del reproductor real y la reproducción de un 
 La prueba `tests/fullscreen.cjs` usa la Fullscreen API real de Chromium dentro de un iframe permitido y verifica el ajuste automático a un iframe sin permiso de fullscreen, incluyendo tamaños de 1200 × 700, 840 × 600 y 640 × 900. Comprueba salida con botón y Escape, foco, restauración del desplazamiento, rechazo de la API, chat, redimensionado, dimensiones de TV, minimizado y controles táctiles. La prueba de jukebox verifica que entrar y salir no recrea el reproductor ni cambia el sonido local.
 
 `tests/avatar-model.cjs` comprueba catálogo, esquema, persistencia, corrupción y códigos portables. `tests/appearance.cjs` utiliza tres contextos de navegador aislados para verificar borrador, guardar/cancelar, persistencia tras recarga, importación entre dispositivos, aspecto remoto y nuevas incorporaciones, cambios de ID temporal, errores de almacenamiento, copia manual, móvil y Escape con el editor en pantalla completa.
+
+### Sentarse en F4T Pub (v0.12)
+
+Hay cuatro taburetes y dos plazas en cada sofá. Selecciona una plaza libre con clic, toque o Tab y Enter/Espacio: tu avatar se acerca por el suelo y pide sentarse al llegar. Durante el trayecto la plaza sigue libre; si otra persona llega antes, verás «Esta plaza está ocupada». Usa «Levantarse», las teclas de movimiento o un clic en el suelo para volver a caminar. Para cambiar de plaza, levántate primero. Abrir el editor cancela un acercamiento; editar mientras estás sentado conserva tu plaza.
+
+La ocupación es temporal. El OWNER coordina mensajes `SEAT_HELLO`, `SEAT_REQUEST`, `SEAT_RELEASE`, `SEAT_STATE` y `SEAT_RESULT` mediante el puente de F4T. Solo sus estados válidos se aceptan; revisiones y épocas distinguen cambios y reinicios. No se guarda ningún asiento en el aspecto, el código portable o el almacenamiento local. Una nueva sesión empieza vacía; recargar una app consulta las plazas de la sesión vigente.
+
+Si una petición no recibe respuesta durante cinco segundos, la app informa y resincroniza antes de admitir otra. «Sincronizar asientos» permite reintentar. Si sale el OWNER, los avatares vuelven al suelo y pueden caminar; hay que reabrir la sesión de la app para volver a sentarse. Todos deben usar una versión compatible. En vista previa local la propia app coordina un único avatar, sin backend adicional.
+
+Pruebas de asientos: `node tests/seating-model.cjs` y `NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/seating.cjs` (Playwright y Chromium en el entorno de desarrollo). El segundo comando usa tres contextos independientes y un padre F4T simulado, sin conexiones externas. Las pruebas de jukebox también comprueban que sentarse y levantarse preservan el reproductor, el avance del vídeo y el sonido local. La validación con dos usuarios reales en Free4Talk sigue pendiente; v0.12 se publica para permitir esa prueba.

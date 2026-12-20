@@ -22,6 +22,71 @@
   const speed = 155;
   const directionKeys = { arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down', arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right' };
 
+  let approaching = null;
+  let afterStanding = null;
+  const seatLayer = document.querySelector('#seat-controls');
+  const seatStatus = document.querySelector('#seat-status');
+  const standButton = document.querySelector('#stand-up');
+  const seatButtons = new Map();
+  const seating = window.PubSeating.create({
+    embedded: bridge.embedded,
+    send: (data,to) => bridge.send(data,to),
+    onStatus: text => { seatStatus.textContent = text; },
+    onChange: updateSeats,
+  });
+  window.pubSeating = seating;
+
+  function updateSeats(state) {
+    for (const [id,avatar] of [[localId || 'local',player],...remotes]) {
+      const seat = seating.seatOf(id);
+      if (avatar.seat && !seat) {
+        Object.assign(avatar,avatar.seat.access,{targetX:avatar.seat.access.x,targetY:avatar.seat.access.y,walking:false});
+      }
+      avatar.seat = seat || null;
+      if (seat) Object.assign(avatar,{x:seat.x,y:seat.y,targetX:seat.x,targetY:seat.y,direction:'down',walking:false});
+      if (id === (localId || 'local') && seat) destination = null;
+    }
+    for (const [id,button] of seatButtons) {
+      const occupant = state.seats[id];
+      button.dataset.occupied = String(Boolean(occupant));
+      button.setAttribute('aria-label',`${window.PubSeating.byId(id).name}: ${occupant?'ocupado':'libre'}. Sentarse`);
+      button.setAttribute('aria-disabled',String(Boolean(occupant)||!state.ready||Boolean(state.pending)));
+      button.title = `${window.PubSeating.byId(id).name} · ${occupant?'Ocupado':'Sentarse'}`;
+    }
+    standButton.hidden = !player.seat;
+    standButton.disabled = Boolean(state.pending)||!state.ready;
+    document.querySelector('#seat-sync').hidden = state.ready || !state.owner;
+    if (afterStanding && !player.seat && !state.pending && (state.ready || !state.owner)) {
+      const action=afterStanding; afterStanding=null; action();
+    }
+  }
+  function moveAfterStanding(action) {
+    approaching=null;
+    const state=seating.view();
+    if (player.seat || state.pending || (!state.ready && state.owner && state.epoch)) {
+      destination=null; afterStanding=action; seating.cancel();
+    } else action();
+  }
+  for (const seat of window.PubSeating.catalog) {
+    const button=document.createElement('button');
+    button.type='button';button.className='seat-control';button.dataset.seat=seat.id;
+    Object.assign(button.style,{left:`${seat.left/12}%`,top:`${seat.top/8.5}%`,width:`${seat.width/12}%`,height:`${seat.height/8.5}%`});
+    button.innerHTML='<span aria-hidden="true">＋</span>';
+    button.addEventListener('click',()=>{
+      const state=seating.view();
+      if(state.seats[seat.id]){seatStatus.textContent='Esta plaza está ocupada.';return;}
+      if(player.seat){seatStatus.textContent='Levántate antes de elegir otra plaza.';return;}
+      if(!state.ready||state.pending){seatStatus.textContent='Esperando a sincronizar los asientos…';return;}
+      releaseControls();approaching=seat;destination={...seat.access};
+      seatStatus.textContent=`Acercándote a ${seat.name}…`;
+      canvas.focus({preventScroll:true});
+    });
+    seatLayer.append(button);seatButtons.set(seat.id,button);
+  }
+  standButton.addEventListener('click',()=>moveAfterStanding(()=>{canvas.focus({preventScroll:true});sendPosition();}));
+  document.querySelector('#seat-sync').addEventListener('click',()=>seating.sync());
+  window.addEventListener('f4t:message',event=>seating.receive(event.detail.from,event.detail.data));
+
   function idHash(id) {
     let result = 0;
     for (const char of id) result = (result * 31 + char.charCodeAt(0)) >>> 0;
@@ -60,9 +125,12 @@
 
   function placeLabel(id, avatar) {
     const label = ensureLabel(id);
+    label.classList.toggle('is-seated',Boolean(avatar.seat));
+    label.style.maxWidth=avatar.seat?.type==='sofa'?'6%':'9%';
+    if(avatar.seat)label.style.setProperty('--seat-bubble-row',String(window.PubSeating.catalog.indexOf(avatar.seat)%4));
     label.classList.toggle('is-me', id === (localId || 'local'));
     label.style.left = `${avatar.x / canvas.width * 100}%`;
-    label.style.top = `${(avatar.y - 76) / canvas.height * 100}%`;
+    label.style.top = `${(avatar.y - 76 - (avatar.seat?.type === 'sofa' ? 3 : 0)) / canvas.height * 100}%`;
     const bubble = bubbles.get(id);
     if (bubble && performance.now() >= bubble.expiresAt) {
       bubble.element.remove(); bubbles.delete(id);
@@ -81,6 +149,7 @@
       bubbles.set(id, bubble);
     }
     bubble.element.textContent = text;
+    bubble.element.title = text;
     bubble.expiresAt = performance.now() + bubbleDuration;
   }
 
@@ -126,6 +195,7 @@
       if (!wanted.has(id)) { label.remove(); labels.delete(id); bubbles.delete(id); }
     }
     for (const id of remotes.keys()) if (!wanted.has(id)) remotes.delete(id);
+    seating.session(state);
     const count = wanted.size;
     document.querySelector('.occupancy').textContent = `${count} ${count === 1 ? 'visitante' : 'visitantes'}`;
     const badge = document.querySelector('.prototype');
@@ -159,6 +229,7 @@
     }
     if (data.type !== 'POSITION' || !Number.isFinite(data.x) || !Number.isFinite(data.y)
       || typeof data.walking !== 'boolean' || !['up', 'down', 'left', 'right'].includes(data.direction)) return;
+    if (seating.seatOf(from)) return;
     remote.targetX = Math.max(bounds.left, Math.min(bounds.right, data.x));
     remote.targetY = Math.max(bounds.top, Math.min(bounds.bottom, data.y));
     remote.direction = data.direction;
@@ -385,21 +456,25 @@
   function frame(time) {
     const dt = previousTime === null ? 0 : Math.min((time - previousTime) / 1000, 0.05);
     previousTime = time;
-    const active = new Set([...keys, ...heldPointers.values()]);
+    seating.tick();
+    const seatState=seating.view();
+    const blocked = Boolean(player.seat || seatState.pending || (!seatState.ready && seatState.owner && seatState.epoch));
+    const active = new Set(blocked ? [] : [...keys, ...heldPointers.values()]);
     let dx = Number(active.has('right')) - Number(active.has('left'));
     let dy = Number(active.has('down')) - Number(active.has('up'));
-    if (dx || dy) destination = null;
-    else if (destination) {
+    if (dx || dy) { destination = null; approaching = null; }
+    else if (destination && !blocked) {
       dx = destination.x - player.x;
       dy = destination.y - player.y;
       if (Math.hypot(dx, dy) <= speed * dt) {
         player.x = destination.x; player.y = destination.y;
         destination = null; dx = 0; dy = 0;
+        if(approaching){const seat=approaching;approaching=null;seatStatus.textContent='Esperando confirmación…';seating.request(seat.id);}
       }
     }
     const magnitude = Math.hypot(dx, dy);
     player.walking = magnitude > 0;
-    if (player.walking) {
+    if (player.walking && !player.seat) {
       player.x = Math.max(bounds.left, Math.min(bounds.right, player.x + dx / magnitude * speed * dt));
       player.y = Math.max(bounds.top, Math.min(bounds.bottom, player.y + dy / magnitude * speed * dt));
       player.direction = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
@@ -418,6 +493,7 @@
     }
     const avatars = [{ avatar: player, id: localId || 'local' }];
     for (const [id, remote] of remotes) {
+      if (remote.seat) { remote.walking=false; avatars.push({avatar:remote,id}); continue; }
       const distance = Math.hypot(remote.targetX - remote.x, remote.targetY - remote.y);
       const factor = 1 - Math.exp(-dt * 18);
       remote.x += (remote.targetX - remote.x) * factor;
@@ -427,16 +503,22 @@
       avatars.push({ avatar: remote, id });
     }
     avatars.sort((a, b) => a.avatar.y - b.avatar.y);
-    for (const { avatar, id } of avatars) drawAvatar(avatar, id, time);
+    for (const { avatar, id } of avatars.filter(item=>item.avatar.seat)) drawAvatar(avatar,id,time);
+    // Tabletops are in front of seated legs, but behind avatars walking on the floor.
+    if(avatars.some(item=>item.avatar.seat?.type==='sofa')){
+      rect(756,310,71,7,'#96728f');rect(779,301,6,9,'#91c4c6');rect(779,304,6,4,'#e086a5');
+      rect(992,309,60,6,'#96728f');
+    }
+    for (const { avatar, id } of avatars.filter(item=>!item.avatar.seat)) drawAvatar(avatar,id,time);
     requestAnimationFrame(frame);
   }
 
   window.addEventListener('keydown', event => {
     if (document.querySelector('#avatar-editor')?.open) return;
-    if (event.ctrlKey || event.metaKey || event.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName) || event.target.isContentEditable) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(event.target.tagName) || event.target.isContentEditable) return;
     const direction = directionKeys[event.key.toLowerCase()];
     if (!direction) return;
-    event.preventDefault(); keys.add(direction);
+    event.preventDefault(); keys.add(direction); moveAfterStanding(()=>{});
   });
   window.addEventListener('keyup', event => {
     const direction = directionKeys[event.key.toLowerCase()];
@@ -444,7 +526,7 @@
   });
   function releaseControls() { keys.clear(); heldPointers.clear(); previousTime = null; }
   window.addEventListener('blur', releaseControls);
-  window.addEventListener('pub:avatar-editor-open',()=>{releaseControls();destination=null;player.walking=false;});
+  window.addEventListener('pub:avatar-editor-open',()=>{releaseControls();destination=null;approaching=null;afterStanding=null;if(seating.view().pending?.type==='SEAT_REQUEST')seating.cancel();player.walking=false;});
   document.addEventListener('visibilitychange', () => { if (document.hidden) releaseControls(); });
   canvas.addEventListener('pointerdown', event => {
     if (event.button !== 0) return;
@@ -453,21 +535,21 @@
     const x = (event.clientX - box.left) * canvas.width / box.width;
     const y = (event.clientY - box.top) * canvas.height / box.height;
     if (x < bounds.left || x > bounds.right || y < bounds.top || y > bounds.bottom) return;
-    destination = { x, y };
+    moveAfterStanding(()=>{destination = { x, y };});
   });
   document.querySelectorAll('[data-direction]').forEach(button => {
     button.addEventListener('pointerdown', event => {
       event.preventDefault(); button.setPointerCapture(event.pointerId);
-      destination = null; heldPointers.set(event.pointerId, button.dataset.direction);
+      heldPointers.set(event.pointerId, button.dataset.direction); moveAfterStanding(()=>{destination = null;});
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => button.addEventListener(type, event => heldPointers.delete(event.pointerId)));
   });
   document.querySelector('#reset').addEventListener('click', () => {
     releaseControls(); destination = null;
-    Object.assign(player, { x: 600, y: 560, direction: 'down', walking: false, step: 0 });
+    moveAfterStanding(()=>{Object.assign(player,{x:600,y:560,direction:'down',walking:false,step:0});sendPosition();});
   });
   const chatInput = document.querySelector('#chat-input');
-  chatInput.addEventListener('focus', () => { releaseControls(); destination = null; });
+  chatInput.addEventListener('focus', () => { releaseControls(); destination = null; approaching=null; });
   function sendChat() {
     const text = chatInput.value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 160);
     if (!text) return;
@@ -493,7 +575,8 @@
     sendChat();
   });
   document.querySelector('#chat-send').disabled = false;
-  document.querySelector('#chat-note').textContent = 'Chat listo · v0.11. Escribe y pulsa Enter o Decir.';
+  document.querySelector('#chat-note').textContent = 'Chat listo · v0.12. Escribe y pulsa Enter o Decir.';
+  if (!bridge.embedded) seating.session({});
   requestAnimationFrame(frame);
   bridge.connect();
 })();

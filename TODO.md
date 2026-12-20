@@ -10,7 +10,7 @@ La experiencia que buscamos: entrar, reconocer a tus amigos, sentarte con ellos 
 
 ## Primera prioridad: dar vida a los avatares
 
-- [ ] **Sentarse en taburetes y sofás.** Poder acercarse a alguien, compartir mesa o sentarse a ver la TV. Los muebles deben tener una función.
+- [x] **Sentarse en taburetes y sofás.** Ocho plazas compartidas, aproximación, postura sentada y levantarse. Implementado en v0.12; pendiente la prueba manual con dos usuarios reales en F4T (OpenSpec `add-seating`, tarea 4.3).
 - [x] **Personalizar el avatar.** Pelo, ropa, piel y accesorios, con vista previa, guardado local y exportación/importación. Implementado como [UC-001 con SDD](specs/001-avatar-appearance/spec.md).
 - [ ] **Gestos y estados.** Saludar, aplaudir, bailar, mostrar «quiero hablar» o ponerse ausente, sin interrumpir la conversación por voz.
 

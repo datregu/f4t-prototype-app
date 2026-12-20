@@ -216,3 +216,25 @@ main.is-immersive { position: fixed; inset: 0; z-index: 100; max-width: none; wi
   .avatar-editor-footer > div { gap: 6px; }
   .avatar-editor-footer .pub-button { font-size: 9px; padding: 8px 10px; }
 }
+
+/* Seat geometry shares the canvas's 1200×850 coordinate system. */
+.seat-controls { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.seat-control { position: absolute; padding: 0; border: 1px solid transparent; border-radius: 40%; color: #b6fff1; background: transparent; cursor: pointer; pointer-events: auto; }
+.seat-control span { opacity: 0; font-size: clamp(10px, 1.4vw, 18px); text-shadow: 0 1px 3px #000; }
+.seat-control:hover, .seat-control:focus-visible { background: #75e7d526; border-color: #9af9e3; outline: 2px solid #9af9e3; outline-offset: 2px; }
+.seat-control:hover span, .seat-control:focus-visible span { opacity: 1; }
+.seat-control[data-occupied="true"] { cursor: default; }
+.seat-control[data-occupied="true"] span { visibility: hidden; }
+.stand-up { position: absolute; right: 12px; bottom: 60px; z-index: 4; }
+.seating-note { display: flex; align-items: center; gap: 8px; padding: 6px 12px; min-height: 28px; color: #cbb6ce; font-size: 11px; background: #191322; }
+.seating-note .pub-button { font-size: 10px; padding: 4px 8px; }
+[hidden] { display: none !important; }
+.avatar-label.is-seated .speech-bubble { max-width: 115%; padding: 5px 6px; font-size: 10px; }
+@media (min-width: 761px) and (min-height: 481px) {
+  main.is-immersive { grid-template-rows: 40px 234px minmax(0, 1fr) 28px 50px 20px; grid-template-areas: 'toolbar toolbar' 'stage tv' 'stage jukebox' 'seats jukebox' 'chat jukebox' 'note jukebox'; }
+  .is-immersive .seating-note { grid-area: seats; min-width: 0; overflow: auto; padding: 3px 8px; font-size: 9px; }
+}
+@media (max-width: 600px) {
+  .avatar-label.is-seated .speech-bubble { top: calc(100% + 30px + var(--seat-bubble-row, 0) * 40px); bottom: auto; width: 82px; max-width: none; max-height: 38px; overflow: auto; pointer-events: auto; font-size: 9px; line-height: 1.3; }
+  .avatar-label.is-seated .speech-bubble::after { top: -6px; bottom: auto; border: 0; border-top: 1px solid #e8adc7; border-left: 1px solid #e8adc7; }
+}
