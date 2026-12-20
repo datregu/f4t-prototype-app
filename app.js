@@ -5,8 +5,8 @@
   const ctx = canvas.getContext('2d');
   const keys = new Set();
   const heldPointers = new Map();
-  const bounds = { left: 110, right: 850, top: 344, bottom: 540 };
-  const player = { x: 480, y: 438, direction: 'down', walking: false, step: 0 };
+  const bounds = { left: 110, right: canvas.width - 110, top: 344, bottom: canvas.height - 60 };
+  const player = { x: 600, y: 560, direction: 'down', walking: false, step: 0 };
   const bridge = window.F4T;
   const remotes = new Map();
   const labels = new Map();
@@ -34,8 +34,22 @@
   }
 
   function spawn(id) {
-    const hash = idHash(id);
-    return { x: 220 + hash % 520, y: 375 + Math.floor(hash / 520) % 125 };
+    const columns = 8;
+    const rows = 6;
+    const slots = columns * rows;
+    const start = idHash(id) % slots;
+    const occupied = [...remotes.entries()].filter(([other]) => other !== id).map(([, avatar]) => avatar);
+    if (localId && localId !== id) occupied.push(player);
+    let candidate;
+    for (let offset = 0; offset < slots; offset++) {
+      const slot = (start + offset) % slots;
+      candidate = {
+        x: bounds.left + 70 + (slot % columns) * (bounds.right - bounds.left - 140) / (columns - 1),
+        y: bounds.top + 70 + Math.floor(slot / columns) * (bounds.bottom - bounds.top - 100) / (rows - 1),
+      };
+      if (!occupied.some(avatar => Math.hypot(avatar.x - candidate.x, avatar.y - candidate.y) < 65)) return candidate;
+    }
+    return candidate;
   }
 
   function ensureLabel(id) {
@@ -52,8 +66,8 @@
   function placeLabel(id, avatar) {
     const label = ensureLabel(id);
     label.classList.toggle('is-me', id === (localId || 'local'));
-    label.style.left = `${avatar.x / 960 * 100}%`;
-    label.style.top = `${(avatar.y - 76) / 600 * 100}%`;
+    label.style.left = `${avatar.x / canvas.width * 100}%`;
+    label.style.top = `${(avatar.y - 76) / canvas.height * 100}%`;
     const bubble = bubbles.get(id);
     if (bubble && performance.now() >= bubble.expiresAt) {
       bubble.element.remove(); bubbles.delete(id);
@@ -198,20 +212,22 @@
       return;
     }
     ctx.imageSmoothingEnabled = false;
-    rect(0, 0, 960, 600, '#0f0b1b');
-    const ambient = ctx.createRadialGradient(450, 200, 30, 450, 280, 550);
+    rect(0, 0, canvas.width, canvas.height, '#0f0b1b');
+    const ambient = ctx.createRadialGradient(450, 200, 30, canvas.width / 2, canvas.height / 2, canvas.width * 0.7);
     ambient.addColorStop(0, '#32203f'); ambient.addColorStop(1, '#100c1b');
-    ctx.fillStyle = ambient; ctx.fillRect(0, 0, 960, 600);
-    // Recessed brick wall and the floor of a tiny midnight bar.
-    rect(64, 59, 832, 240, '#21172c');
+    ctx.fillStyle = ambient; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // A wider back wall and a deep, open floor for a larger group.
+    rect(64, 59, canvas.width - 128, 240, '#21172c');
     for (let y = 66; y < 285; y += 20) {
-      rect(65, y, 830, 1, '#39263e');
-      for (let x = 64 + (y % 40 ? 0 : 32); x < 894; x += 64) rect(x, y, 1, 20, '#39263e');
+      rect(65, y, canvas.width - 130, 1, '#39263e');
+      for (let x = 64 + (y % 40 ? 0 : 32); x < canvas.width - 66; x += 64) rect(x, y, 1, 20, '#39263e');
     }
-    rect(64, 285, 832, 275, '#201c30');
-    for (let row = 0; row < 11; row++) {
+    rect(64, 285, canvas.width - 128, canvas.height - 325, '#201c30');
+    ctx.save();
+    ctx.beginPath(); ctx.rect(64, 285, canvas.width - 128, canvas.height - 325); ctx.clip();
+    for (let row = 0; row < Math.ceil((canvas.height - 325) / 25); row++) {
       const y = 286 + row * 25;
-      for (let col = 0; col < 17; col++) {
+      for (let col = 0; col < Math.ceil((canvas.width - 128) / 49); col++) {
         const x = 65 + col * 49;
         if ((row + col) % 2) rect(x, y, 48, 24, '#252034');
         rect(x, y + 24, 49, 1, '#3a2b47');
@@ -219,10 +235,11 @@
         if ((row * 17 + col * 7) % 19 === 0) rect(x + 5, y + 12, 19, 1, '#51415d');
       }
     }
-    rect(64, 280, 832, 5, '#a3478e');
-    rect(64, 285, 832, 2, '#ec7db83a');
-    rect(64, 560, 832, 8, '#090812');
-    rect(64, 560, 832, 2, '#664069');
+    ctx.restore();
+    rect(64, 280, canvas.width - 128, 5, '#a3478e');
+    rect(64, 285, canvas.width - 128, 2, '#ec7db83a');
+    rect(64, canvas.height - 40, canvas.width - 128, 8, '#090812');
+    rect(64, canvas.height - 40, canvas.width - 128, 2, '#664069');
     // Backlit shelves, each bottle drawn from small rectangles.
     rect(107, 89, 428, 125, '#0c1020');
     for (const y of [145, 202]) {
@@ -305,6 +322,26 @@
     rect(756, 310, 71, 7, '#96728f'); rect(788, 316, 6, 13, '#443b57');
     rect(771, 328, 39, 3, '#63506d');
     rect(779, 301, 6, 9, '#91c4c6'); rect(779, 304, 6, 4, '#e086a5');
+    // A second lounge along the new right wall, above the walkable area.
+    neon('LOUNGE', 1014, 101, '#83cfdb', 18);
+    rect(931, 119, 170, 104, '#100f21');
+    rect(936, 124, 160, 94, '#25203d');
+    for (let i = 0; i < 6; i++) {
+      const x = 945 + i * 24;
+      const height = 28 + (i * 17) % 57;
+      rect(x, 210 - height, 17, height, '#15182d');
+      for (let y = 216 - height; y < 207; y += 11) rect(x + 5, y, 3, 4, i % 2 ? '#c97ba9' : '#6ca7bd');
+    }
+    rect(933, 218, 166, 3, '#4e8193');
+    rect(927, 256, 180, 51, '#241829');
+    rect(932, 252, 170, 29, '#67344d');
+    rect(937, 255, 160, 3, '#a05a78');
+    for (let x = 945; x < 1095; x += 31) rect(x, 264, 2, 15, '#4d263e');
+    rect(930, 283, 174, 18, '#8e4564');
+    rect(934, 286, 166, 3, '#b36982');
+    rect(935, 305, 8, 15, '#15101e'); rect(1090, 305, 8, 15, '#15101e');
+    rect(992, 309, 60, 6, '#96728f'); rect(1019, 315, 6, 14, '#443b57');
+    rect(1004, 328, 35, 3, '#63506d');
     // A neon jukebox beside the bar.
     rect(84, 252, 43, 75, '#28162f'); rect(88, 247, 35, 7, '#cd709f'); rect(91, 244, 29, 4, '#f4a2cc'); rect(88, 257, 35, 29, '#3a3455');
     rect(92, 261, 27, 21, '#133b46'); rect(96, 266, 18, 2, '#6fcec6');
@@ -313,17 +350,17 @@
     rect(91, 303, 29, 18, '#242038');
     for (let y = 306; y < 319; y += 4) rect(95, y, 20, 1, '#47354f');
     // Soft pools of reflected neon on the walkable tiles.
-    for (const [x, y, color] of [[342, 342, '#f465b01b'], [744, 349, '#78d8e51a']]) {
+    for (const [x, y, color] of [[342, 342, '#f465b01b'], [744, 349, '#78d8e51a'], [1030, 415, '#75c9e019']]) {
       const glow = ctx.createRadialGradient(x, y, 4, x, y, 190);
       glow.addColorStop(0, color); glow.addColorStop(1, '#00000000');
-      ctx.fillStyle = glow; ctx.fillRect(65, 288, 830, 271);
+      ctx.fillStyle = glow; ctx.fillRect(65, 288, canvas.width - 130, canvas.height - 329);
     }
     rect(192, 377, 430, 2, '#bd65922b');
     rect(258, 403, 220, 1, '#d87aa12b');
     rect(713, 386, 83, 2, '#75d9df28');
-    neon('STAY A LITTLE LONGER.', 481, 588, '#897492', 10);
+    neon('STAY A LITTLE LONGER.', canvas.width / 2, canvas.height - 12, '#897492', 10);
     backdrop = document.createElement('canvas');
-    backdrop.width = 960; backdrop.height = 600;
+    backdrop.width = canvas.width; backdrop.height = canvas.height;
     backdrop.getContext('2d').drawImage(canvas, 0, 0);
     drawRain(reducedMotion.matches ? 0 : time);
   }
@@ -450,7 +487,7 @@
   });
   document.querySelector('#reset').addEventListener('click', () => {
     releaseControls(); destination = null;
-    Object.assign(player, { x: 480, y: 438, direction: 'down', walking: false, step: 0 });
+    Object.assign(player, { x: 600, y: 560, direction: 'down', walking: false, step: 0 });
   });
   const chatInput = document.querySelector('#chat-input');
   chatInput.addEventListener('focus', () => { releaseControls(); destination = null; });
@@ -479,7 +516,7 @@
     sendChat();
   });
   document.querySelector('#chat-send').disabled = false;
-  document.querySelector('#chat-note').textContent = 'Chat listo · v0.7. Escribe y pulsa Enter o Decir.';
+  document.querySelector('#chat-note').textContent = 'Chat listo · v0.8. Escribe y pulsa Enter o Decir.';
   requestAnimationFrame(frame);
   bridge.connect();
 })();

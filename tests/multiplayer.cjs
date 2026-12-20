@@ -15,6 +15,7 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     function list() { return [...active.keys()].map(id => ({ id, role: id === 'alice' ? 'OWNER' : 'GUEST' })); }
     function deliver(id, data) { active.get(id)?.postMessage(data, '${appOrigin}'); }
     function publishList() { for (const id of active.keys()) deliver(id, {cmd:'PARTICIPANT_LIST',data:list()}); }
+    window.setParticipants = participants => { for (const id of active.keys()) deliver(id, {cmd:'PARTICIPANT_LIST',data:participants}); };
     window.removeParticipant = id => { active.delete(id); document.getElementById(id).remove(); publishList(); };
     window.addEventListener('message', event => {
       if(event.origin !== '${appOrigin}') return;
@@ -49,7 +50,8 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
       const url = new URL(route.request().url());
       if (url.href === harnessUrl) return route.fulfill({ contentType: 'text/html', body: harness });
       if (url.origin === 'https://www.free4talk.com' && url.pathname === '/external-app-client.html') {
-        const name = url.searchParams.get('id') === 'alice' ? 'Alice' : 'Bob';
+        const id = url.searchParams.get('id');
+        const name = id === 'alice' ? 'Alice' : id === 'bob' ? 'Bob' : 'Invitado';
         const requestedColor = url.searchParams.get('color');
         const color = /^#[0-9a-f]{6}$/i.test(requestedColor) ? requestedColor : '#eedcf6';
         return route.fulfill({ contentType: 'text/html', body: `<html style="background:transparent"><body style="background:transparent;margin:0;text-align:center;font:600 12px/22px sans-serif;color:${color}">${name}</body></html>` });
@@ -68,7 +70,7 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     await alice.locator('.occupancy').getByText('2 visitantes').waitFor();
     await bob.locator('.occupancy').getByText('2 visitantes').waitFor();
     assert.equal(await alice.locator('#chat-send').isEnabled(), true, 'send enabled after handlers are installed');
-    await alice.locator('#chat-note').getByText('Chat listo · v0.7. Escribe y pulsa Enter o Decir.', {exact:true}).waitFor();
+    await alice.locator('#chat-note').getByText('Chat listo · v0.8. Escribe y pulsa Enter o Decir.', {exact:true}).waitFor();
     assert.equal(await alice.locator('.avatar-label').count(), 2);
     assert.equal(await bob.locator('.avatar-label').count(), 2);
     assert.equal(await alice.locator('.avatar-label iframe').count(), 2);
@@ -127,6 +129,21 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     await page.waitForTimeout(350);
     assert(Math.abs((await remoteX()) - (await localX())) < 0.3, 'late participant gets current state');
 
+    // A group fits in the larger room, with separate initial positions and names.
+    await page.evaluate(() => window.setParticipants([
+      {id:'alice',role:'OWNER'},{id:'bob',role:'GUEST'},
+      ...Array.from({length:12},(_,i)=>({id:`guest-${i}`,role:'GUEST'})),
+    ]));
+    await bob.locator('.occupancy').getByText('14 visitantes').waitFor();
+    await page.waitForTimeout(150);
+    assert.equal(await bob.locator('.avatar-label').count(),14);
+    const positions = await bob.locator('.avatar-label').evaluateAll(elements => elements.map(el=>[parseFloat(el.style.left),parseFloat(el.style.top)]));
+    assert.equal(new Set(positions.map(point=>point.join(','))).size,14,'distinct entry positions');
+    assert(positions.some(([,y])=>y>60),'new floor is used by arrivals');
+    await page.screenshot({path:'/tmp/f4t-larger-room-group.png',fullPage:true});
+    await page.evaluate(() => window.setParticipants([{id:'alice',role:'OWNER'},{id:'bob',role:'GUEST'}]));
+    await bob.locator('.occupancy').getByText('2 visitantes').waitFor();
+
     await page.evaluate(() => window.removeParticipant('alice'));
     await bob.locator('.occupancy').getByText('1 visitante').waitFor();
     assert.equal(await bob.locator('.avatar-label').count(), 1, 'departed avatars and labels removed');
@@ -141,12 +158,23 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     await page.locator('#chat-input').press('Enter');
     await page.locator('.speech-bubble').getByText('Una prueba en solitario.', {exact:true}).waitFor();
     assert.equal(await page.locator('.avatar-label').count(),1);
+    assert.equal(await page.locator('canvas').getAttribute('width'),'1200');
+    assert.equal(await page.locator('canvas').getAttribute('height'),'850');
+    const canvasBox = await page.locator('canvas').boundingBox();
+    await page.locator('canvas').click({position:{x:canvasBox.width*1040/1200,y:canvasBox.height*740/850}});
+    await page.waitForTimeout(3600);
+    const extendedPosition = await page.locator('.is-me').evaluate(el=>({x:parseFloat(el.style.left),y:parseFloat(el.style.top)}));
+    assert(Math.abs(extendedPosition.x-1040/1200*100)<0.2,'click reaches new right area');
+    assert(Math.abs(extendedPosition.y-(740-76)/850*100)<0.2,'click reaches new lower area');
+    await page.locator('#reset').click();
+    await page.waitForTimeout(50);
+    assert.equal(await page.locator('.is-me').evaluate(el=>parseFloat(el.style.left)),50,'reset returns to larger room center');
     await page.screenshot({path:'/tmp/f4t-bar-desktop.png',fullPage:true});
     await page.setViewportSize({width:390,height:844});
     await page.screenshot({path:'/tmp/f4t-mobile-chat.png',fullPage:true});
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal overflow');
     assert.deepEqual(errors, []);
     assert.deepEqual(formErrors, [], 'sending by Enter and button works without allow-forms');
-    console.log('OK: dos participantes, nombres de perfil, movimiento sincronizado, texto seguro, última frase, expiración, reconexión, salida del OWNER y móvil.');
+    console.log('OK: 14 avatares, nombres de perfil, movimiento sincronizado, zonas ampliadas, regreso al centro, chat, reconexión, salida del OWNER y móvil.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

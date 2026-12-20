@@ -45,7 +45,7 @@ Los recursos usan rutas relativas, compatibles con el subdirectorio de GitHub Pa
 
 ### Prueba de carga de la versión del chat
 
-El endpoint `https://datregu.github.io/f4t-prototype-app/chat-v4` ofrece otra ruta de entrada para descartar que el navegador conserve el HTML anterior. Esta ruta también sirve la versión actual del bar; debe mostrar `v0.7` junto al nombre de la habitación y «Chat listo · v0.7» bajo el campo antes de enviar. El botón permanece deshabilitado hasta instalar los eventos de envío. Esta entrada utiliza los mismos JavaScript y CSS de la raíz, con rutas relativas y versión de recurso `v=7`.
+El endpoint `https://datregu.github.io/f4t-prototype-app/chat-v4` ofrece otra ruta de entrada para descartar que el navegador conserve el HTML anterior. Esta ruta también sirve la versión actual del bar; debe mostrar `v0.8` junto al nombre de la habitación y «Chat listo · v0.8» bajo el campo antes de enviar. El botón permanece deshabilitado hasta instalar los eventos de envío. Esta entrada utiliza los mismos JavaScript y CSS de la raíz, con rutas relativas y versión de recurso `v=8`.
 
 ## El bar
 
@@ -57,6 +57,14 @@ La entrada `https://datregu.github.io/f4t-prototype-app/bar/` muestra **F4T Pub*
 - El escenario se dibuja una vez y se reutiliza en cada fotograma. La lluvia se anima sobre el fondo y respeta la preferencia del sistema de reducir movimiento.
 - Los perfiles y sus nombres se muestran con texto claro sobre fondo oscuro, y los globos tienen fondo claro para facilitar la lectura.
 - No se utilizan imágenes, música ni sprites del juego de referencia. La música y el vídeo se reproducen exclusivamente con el reproductor oficial de YouTube.
+
+### Sala ampliada
+
+El escenario mide 1200 × 850 píxeles lógicos y la zona de paso es de 980 × 446, aproximadamente tres veces el área anterior de 740 × 196. La página puede ocupar hasta 1440 píxeles de ancho y mantiene el escenario completo visible sin desplazamiento horizontal en móvil.
+
+Hay un segundo reservado junto a la pared derecha. Los nuevos participantes se distribuyen entre 48 posiciones de entrada y se evitan las posiciones ya ocupadas cuando hay un hueco libre. Esto distribuye las entradas; no fija un límite de participantes ni impide que después caminen hasta el mismo sitio. Nombres, globos y clics se sitúan en función de las dimensiones reales del canvas.
+
+Todas las personas deben recargar la app para usar las mismas dimensiones de la sala. El botón de volver al centro ahora lleva al punto `(600, 560)`.
 
 ## Jukebox y TV compartida
 
@@ -83,7 +91,7 @@ Referencias de integración: [IFrame Player API](https://developers.google.com/y
 
 `node --check app.js`, `node --check free4talk.js` y `node --check jukebox.js` comprueban la sintaxis.
 
-La prueba `tests/multiplayer.cjs` utiliza Playwright y Chromium para simular el padre de F4T con dos participantes y perfiles, dentro de iframes con `sandbox="allow-scripts allow-same-origin"` sin `allow-forms`. Comprueba envío con Enter y botón, nombres, sincronización, incorporación tras recarga, salida, texto literal, expiración del globo, teclado al escribir y vista móvil. No accede a salas ni cuentas reales.
+La prueba `tests/multiplayer.cjs` utiliza Playwright y Chromium para simular el padre de F4T con dos participantes y perfiles, dentro de iframes con `sandbox="allow-scripts allow-same-origin"` sin `allow-forms`. Comprueba envío con Enter y botón, nombres, sincronización, incorporación tras recarga, 14 avatares en la sala ampliada, clics en las zonas nuevas, regreso al centro, salida, texto literal, expiración del globo, teclado al escribir y vista móvil. No accede a salas ni cuentas reales.
 
 Para ejecutarla con Playwright instalado en una carpeta temporal:
 
