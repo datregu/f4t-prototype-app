@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f6f3eb" />
     <title>El salón · F4T</title>
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./style.css?v=2" />
     <link rel="icon" type="image/png" href="./icon.png" />
-    <script src="./free4talk.js" defer></script>
-    <script src="./app.js" defer></script>
+    <script src="./free4talk.js?v=2" defer></script>
+    <script src="./app.js?v=2" defer></script>
   </head>
   <body>
     <main>
@@ -19,16 +19,24 @@
       <section class="intro">
         <p class="eyebrow">UN LUGAR PARA ESTAR</p>
         <h1>Entra. Muévete. Quédate.</h1>
-        <p>Un pequeño rincón digital. Por ahora, es todo tuyo.</p>
+        <p>Un pequeño rincón digital para encontrarse.</p>
       </section>
       <section class="room-card" aria-label="Habitación interactiva">
         <div class="room-toolbar"><div><span class="live-dot"></span><strong>El primer salón</strong><span class="room-number">/ 001</span></div><span class="occupancy">1 visitante</span></div>
         <div class="scene">
           <canvas id="room" width="960" height="600" tabindex="0" aria-label="Sala con tu avatar. Usa las flechas, WASD o haz clic para moverte."></canvas>
+          <div id="avatar-labels" class="avatar-labels"></div>
           <div class="scene-label"><span>✦</span> Aquí empieza algo.</div>
           <button id="reset" class="reset" type="button" title="Volver al centro" aria-label="Volver al centro">↺</button>
         </div>
         <div class="room-footer"><span><span class="you-dot"></span> Tú <span class="muted">· explorando</span></span><span class="hint">Haz clic en el suelo para caminar <span>↗</span></span></div>
+        <form id="chat-form" class="chat-form" autocomplete="off">
+          <label for="chat-input" class="sr-only">Mensaje para la habitación</label>
+          <span class="chat-icon" aria-hidden="true">↳</span>
+          <input id="chat-input" name="message" maxlength="160" placeholder="Di algo en la habitación…" aria-describedby="chat-note" />
+          <button type="submit">Decir <span aria-hidden="true">↵</span></button>
+        </form>
+        <p id="chat-note" class="chat-note" role="status">Tu última frase aparecerá sobre tu avatar durante 12 segundos.</p>
       </section>
       <footer>
         <div class="keyboard-hint"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span><span class="muted">o las flechas para moverte</span></div>

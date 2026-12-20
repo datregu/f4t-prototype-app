@@ -1,6 +1,6 @@
 # El salón · F4T
 
-Prototipo local de una habitación con un avatar dibujado en Canvas. HTML, CSS y JavaScript, sin dependencias ni compilación.
+Prototipo de una habitación compartida con avatares dibujados en Canvas. HTML, CSS y JavaScript, sin dependencias de ejecución ni compilación.
 
 Abre `index.html` en un navegador moderno. También puedes servir esta carpeta con `python3 -m http.server 8000` y visitar `http://localhost:8000`.
 
@@ -10,6 +10,7 @@ Abre `index.html` en un navegador moderno. También puedes servir esta carpeta c
 - Clic o toque en el suelo para caminar hasta ese punto.
 - Cruceta en dispositivos táctiles.
 - Botón ↺ para volver al centro.
+- Campo de chat y Enter o «Decir» para mostrar una frase sobre tu avatar.
 
 El avatar permanece dentro del suelo y adapta su dirección y animación al movimiento. Los gráficos se dibujan en el código; las fuentes de Google son opcionales y tienen alternativas locales.
 
@@ -17,7 +18,18 @@ El avatar permanece dentro del suelo y adapta su dirección y animación al movi
 
 Con el servidor local activo, abre una sala añadiendo `app-store-dev=true` a sus parámetros. En App Store → Add New App introduce el nombre «El salón», una descripción y el endpoint `http://localhost:8000` (sin `/index.html`). F4T añade automáticamente `/index.html` y `/icon.png`.
 
-La app valida el origen y la ventana del padre y realiza la inicialización `READY` del protocolo. No reproduce audio. Sigue siendo un prototipo individual: no guarda datos ni sincroniza avatares entre participantes.
+La app valida el origen y la ventana del padre y realiza la inicialización `READY` del protocolo después de registrar sus eventos. No reproduce audio.
+
+## Avatares, nombres y conversación
+
+- Cada participante de la misma sesión de la app tiene un avatar. Se crea al entrar y se elimina cuando F4T lo retira de `PARTICIPANT_LIST`.
+- Los nombres se muestran exclusivamente a través de los iframes oficiales de perfiles. La app no lee, copia ni guarda los nombres.
+- Se comparten posiciones por mensajes TCP, como máximo unas diez actualizaciones de movimiento por segundo, más las paradas y una actualización de recuperación cada dos segundos. Se suaviza el movimiento remoto.
+- Cada participante mantiene su propio avatar y responde a quienes se incorporan o recargan. No hay un estado global persistente; la app sigue funcionando entre los participantes restantes si F4T mantiene abierta la sesión cuando sale el OWNER.
+- El chat admite hasta 160 caracteres y una frase cada 800 ms. Solo se muestra la última frase de cada participante, durante 12 segundos, siguiendo a su avatar.
+- Los globos muestran texto escrito en la app; no capturan la voz ni el chat nativo de F4T. No se guarda historial ni se envían frases anteriores a quienes llegan después.
+- Los mensajes se atribuyen al `from` proporcionado por F4T. Se descartan remitentes ajenos a la sesión y coordenadas o mensajes inválidos. El texto se inserta como texto literal.
+- Fuera de F4T puedes probar el movimiento y el globo de tu avatar en modo individual.
 
 El endpoint local sirve para pruebas desde este ordenador. La carga en F4T depende de los permisos y las restricciones del navegador; no se ha verificado en la web real. Para compartir la app o publicarla se necesita un alojamiento HTTPS, como GitHub Pages.
 
@@ -28,4 +40,19 @@ El endpoint local sirve para pruebas desde este ordenador. La carga en F4T depen
 3. Espera a que GitHub indique que la página está publicada y abre `https://datregu.github.io/f4t-prototype-app/`.
 4. En el modo desarrollador de F4T, añade la app con el endpoint `https://datregu.github.io/f4t-prototype-app`.
 
-Los recursos usan rutas relativas, compatibles con el subdirectorio de GitHub Pages. Publicar la página no activa multijugador: cada participante sigue viendo su propio avatar hasta implementar la sincronización.
+Los recursos usan rutas relativas, compatibles con el subdirectorio de GitHub Pages. Para verse mutuamente, los participantes deben abrir la misma sesión de la app dentro de la misma sala de F4T. Compartir la URL de Pages fuera de F4T no conecta a los visitantes.
+
+## Verificación
+
+`node --check app.js` y `node --check free4talk.js` comprueban la sintaxis.
+
+La prueba `tests/multiplayer.cjs` utiliza Playwright y Chromium para simular el padre de F4T con dos participantes y perfiles. Comprueba nombres, sincronización, incorporación tras recarga, salida, texto literal, expiración del globo, teclado al escribir y vista móvil. No accede a salas ni cuentas reales.
+
+Para ejecutarla con Playwright instalado en una carpeta temporal:
+
+```bash
+npm install --prefix /tmp/f4t-browser-check --no-package-lock playwright
+NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/multiplayer.cjs
+```
+
+Usa `/usr/bin/chromium` por defecto; puedes indicar otro ejecutable mediante `CHROME_PATH`. La comprobación final con dos personas dentro de una sala real de F4T sigue siendo necesaria.

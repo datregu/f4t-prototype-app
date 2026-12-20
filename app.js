@@ -7,10 +7,138 @@
   const heldPointers = new Map();
   const bounds = { left: 110, right: 850, top: 240, bottom: 540 };
   const player = { x: 480, y: 390, direction: 'down', walking: false, step: 0 };
+  const bridge = window.F4T;
+  const remotes = new Map();
+  const labels = new Map();
+  const labelLayer = document.querySelector('#avatar-labels');
+  const palettes = [
+    ['#ce8757', '#b56c47', '#df9b68'], ['#7599b3', '#5a7c97', '#93b4c9'],
+    ['#a78eb6', '#887198', '#c0a6ce'], ['#729478', '#56775d', '#94b398'],
+    ['#cd9d4f', '#ae813d', '#e3b86e'], ['#be8192', '#a06578', '#d69baa'],
+  ];
+  let localId = null;
+  let lastSent = null;
+  let lastSentAt = -Infinity;
+  let lastChatAt = -Infinity;
+  const bubbles = new Map();
+  const bubbleDuration = 12000;
   let destination = null;
   let previousTime = null;
   const speed = 155;
   const directionKeys = { arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down', arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right' };
+
+  function idHash(id) {
+    let result = 0;
+    for (const char of id) result = (result * 31 + char.charCodeAt(0)) >>> 0;
+    return result;
+  }
+
+  function spawn(id) {
+    const hash = idHash(id);
+    return { x: 220 + hash % 520, y: 300 + Math.floor(hash / 520) % 180 };
+  }
+
+  function ensureLabel(id) {
+    if (labels.has(id)) return labels.get(id);
+    const element = document.createElement('div');
+    element.className = 'avatar-label';
+    if (id === 'local') element.textContent = 'Tú';
+    else element.append(bridge.createName(id));
+    labelLayer.append(element);
+    labels.set(id, element);
+    return element;
+  }
+
+  function placeLabel(id, avatar) {
+    const label = ensureLabel(id);
+    label.classList.toggle('is-me', id === (localId || 'local'));
+    label.style.left = `${avatar.x / 960 * 100}%`;
+    label.style.top = `${(avatar.y - 76) / 600 * 100}%`;
+    const bubble = bubbles.get(id);
+    if (bubble && performance.now() >= bubble.expiresAt) {
+      bubble.element.remove(); bubbles.delete(id);
+    }
+  }
+
+  function showBubble(id, text) {
+    const label = ensureLabel(id);
+    let bubble = bubbles.get(id);
+    if (!bubble) {
+      const element = document.createElement('div');
+      element.className = 'speech-bubble';
+      element.setAttribute('role', 'status');
+      label.append(element);
+      bubble = { element, expiresAt: 0 };
+      bubbles.set(id, bubble);
+    }
+    bubble.element.textContent = text;
+    bubble.expiresAt = performance.now() + bubbleDuration;
+  }
+
+  function sendPosition(recipients) {
+    bridge.send({ app: 'el-salon', version: 1, type: 'POSITION',
+      x: player.x, y: player.y, direction: player.direction, walking: player.walking }, recipients);
+    if (!recipients) {
+      lastSent = { x: player.x, y: player.y, walking: player.walking, direction: player.direction };
+      lastSentAt = performance.now();
+    }
+  }
+
+  function syncSession() {
+    const state = bridge.state;
+    if (!state.ready || !state.me) return;
+    if (localId !== state.me.id) {
+      localId = state.me.id;
+      Object.assign(player, spawn(localId));
+      destination = null;
+    }
+    const wanted = new Set([localId]);
+    for (const participant of state.participants) {
+      wanted.add(participant.id);
+      if (participant.id !== localId && !remotes.has(participant.id)) {
+        const start = spawn(participant.id);
+        remotes.set(participant.id, { ...start, targetX: start.x, targetY: start.y,
+          direction: 'down', walking: false, step: 0, updatedAt: 0 });
+      }
+      ensureLabel(participant.id);
+    }
+    for (const [id, label] of labels) {
+      if (!wanted.has(id)) { label.remove(); labels.delete(id); bubbles.delete(id); }
+    }
+    for (const id of remotes.keys()) if (!wanted.has(id)) remotes.delete(id);
+    const count = wanted.size;
+    document.querySelector('.occupancy').textContent = `${count} ${count === 1 ? 'visitante' : 'visitantes'}`;
+    const badge = document.querySelector('.prototype');
+    badge.replaceChildren();
+    badge.append(document.createElement('span'), 'Conectado a F4T');
+    sendPosition();
+    bridge.send({ app: 'el-salon', version: 1, type: 'HELLO' });
+  }
+
+  window.addEventListener('f4t:session', syncSession);
+  window.addEventListener('f4t:message', event => {
+    const { from, data } = event.detail;
+    const remote = remotes.get(from);
+    if (!remote || data.app !== 'el-salon' || data.version !== 1) return;
+    if (data.type === 'HELLO') { sendPosition([from]); return; }
+    if (data.type === 'CHAT') {
+      const now = performance.now();
+      if (typeof data.text !== 'string' || data.text.length > 160
+        || now - (remote.lastChatAt ?? -Infinity) < 800) return;
+      const text = data.text.replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
+      if (!text) return;
+      remote.lastChatAt = now;
+      showBubble(from, text);
+      return;
+    }
+    if (data.type !== 'POSITION' || !Number.isFinite(data.x) || !Number.isFinite(data.y)
+      || typeof data.walking !== 'boolean' || !['up', 'down', 'left', 'right'].includes(data.direction)) return;
+    remote.targetX = Math.max(bounds.left, Math.min(bounds.right, data.x));
+    remote.targetY = Math.max(bounds.top, Math.min(bounds.bottom, data.y));
+    remote.direction = data.direction;
+    remote.walking = data.walking;
+    remote.updatedAt = performance.now();
+  });
 
   function rect(x, y, w, h, color) {
     ctx.fillStyle = color;
@@ -72,27 +200,28 @@
     plant(833, 233);
   }
 
-  function drawAvatar(time) {
-    const moving = player.walking;
-    const stride = moving ? Math.sin(player.step) : 0;
+  function drawAvatar(avatar, id, time) {
+    const moving = avatar.walking;
+    const stride = moving ? Math.sin(avatar.step) : 0;
     const bounce = moving ? Math.abs(stride) * 2 : Math.sin(time / 650) * 0.6;
     ctx.fillStyle = '#46543b35';
-    ctx.beginPath(); ctx.ellipse(player.x, player.y + 2, 17, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(avatar.x, avatar.y + 2, 17, 6, 0, 0, Math.PI * 2); ctx.fill();
     ctx.save();
-    ctx.translate(Math.round(player.x), Math.round(player.y - bounce));
+    ctx.translate(Math.round(avatar.x), Math.round(avatar.y - bounce));
     const skin = '#e8b289';
+    const [shirt, sleeve, highlight] = palettes[id === 'local' ? 0 : idHash(id) % palettes.length];
     const leftFoot = Math.round(stride * 4);
     // Feet, trousers, arms and a rust colored sweater.
     rect(-10, -14, 8, 12 + leftFoot, '#3f4b51');
     rect(2, -14, 8, 12 - leftFoot, '#3f4b51');
     rect(-12, -4 + leftFoot, 11, 5, '#f1e6ce');
     rect(2, -4 - leftFoot, 11, 5, '#f1e6ce');
-    rect(-16, -33 - leftFoot / 2, 7, 17, '#b56c47');
-    rect(9, -33 + leftFoot / 2, 7, 17, '#b56c47');
+    rect(-16, -33 - leftFoot / 2, 7, 17, sleeve);
+    rect(9, -33 + leftFoot / 2, 7, 17, sleeve);
     rect(-16, -20 - leftFoot / 2, 7, 7, skin);
     rect(9, -20 + leftFoot / 2, 7, 7, skin);
-    rect(-10, -36, 20, 25, '#ce8757');
-    rect(-7, -33, 3, 19, '#df9b68');
+    rect(-10, -36, 20, 25, shirt);
+    rect(-7, -33, 3, 19, highlight);
     rect(-4, -40, 8, 8, skin);
     rect(-12, -61, 24, 23, skin);
     rect(-15, -54, 4, 10, skin);
@@ -101,19 +230,16 @@
     rect(-15, -61, 7, 15, '#564337');
     rect(8, -61, 7, 11, '#564337');
     rect(-6, -68, 15, 5, '#564337');
-    if (player.direction === 'up') {
+    if (avatar.direction === 'up') {
       rect(-11, -59, 22, 16, '#564337');
     } else {
-      const offset = player.direction === 'left' ? -4 : player.direction === 'right' ? 4 : 0;
+      const offset = avatar.direction === 'left' ? -4 : avatar.direction === 'right' ? 4 : 0;
       rect(-6 + offset, -52, 3, 4, '#433e34');
       rect(4 + offset, -52, 3, 4, '#433e34');
       rect(-2 + offset, -43, 5, 2, '#ad7256');
     }
-    ctx.font = '500 11px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillStyle = '#fcfbef';
-    ctx.beginPath(); ctx.roundRect(-20, -94, 40, 20, 6); ctx.fill();
-    ctx.fillStyle = '#556448'; ctx.fillText('Tú', 0, -80);
     ctx.restore();
+    placeLabel(id, avatar);
   }
 
   function frame(time) {
@@ -144,7 +270,24 @@
       ctx.strokeStyle = '#6f865e88'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(destination.x, destination.y, 10, 5, 0, 0, Math.PI * 2); ctx.stroke();
     }
-    drawAvatar(time);
+    if (bridge.state.ready) {
+      const changed = !lastSent || player.x !== lastSent.x || player.y !== lastSent.y
+        || player.walking !== lastSent.walking || player.direction !== lastSent.direction;
+      const stopped = lastSent?.walking && !player.walking;
+      if ((changed && (time - lastSentAt >= 100 || stopped)) || time - lastSentAt >= 2000) sendPosition();
+    }
+    const avatars = [{ avatar: player, id: localId || 'local' }];
+    for (const [id, remote] of remotes) {
+      const distance = Math.hypot(remote.targetX - remote.x, remote.targetY - remote.y);
+      const factor = 1 - Math.exp(-dt * 18);
+      remote.x += (remote.targetX - remote.x) * factor;
+      remote.y += (remote.targetY - remote.y) * factor;
+      remote.walking = (remote.walking && time - remote.updatedAt < 500) || distance > 1;
+      if (remote.walking) remote.step += dt * 13;
+      avatars.push({ avatar: remote, id });
+    }
+    avatars.sort((a, b) => a.avatar.y - b.avatar.y);
+    for (const { avatar, id } of avatars) drawAvatar(avatar, id, time);
     requestAnimationFrame(frame);
   }
 
@@ -181,5 +324,27 @@
     releaseControls(); destination = null;
     Object.assign(player, { x: 480, y: 390, direction: 'down', walking: false, step: 0 });
   });
+  const chatInput = document.querySelector('#chat-input');
+  chatInput.addEventListener('focus', () => { releaseControls(); destination = null; });
+  document.querySelector('#chat-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const text = chatInput.value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 160);
+    if (!text) return;
+    const note = document.querySelector('#chat-note');
+    if (bridge.embedded && !bridge.state.ready) {
+      note.textContent = 'Esperando a que la habitación se conecte…'; return;
+    }
+    const now = performance.now();
+    if (now - lastChatAt < 800) { note.textContent = 'Espera un instante antes de enviar otra frase.'; return; }
+    lastChatAt = now;
+    showBubble(localId || 'local', text);
+    bridge.send({ app: 'el-salon', version: 1, type: 'CHAT', text });
+    chatInput.value = '';
+    note.textContent = bridge.state.ready
+      ? 'Frase compartida. Desaparecerá en 12 segundos.'
+      : 'Vista previa local. En F4T la verán quienes estén dentro de esta app.';
+    chatInput.focus({ preventScroll: true });
+  });
   requestAnimationFrame(frame);
+  bridge.connect();
 })();
