@@ -64,7 +64,7 @@
         if (!['NORMAL', 'MINIMIZED'].includes(message.data)) return;
         state.displayMode = message.data;
         document.documentElement.dataset.displayMode = message.data;
-        // The app never produces audio, including while minimized.
+        notify('display', message.data);
         break;
       case 'READY':
         if (state.ready || !state.me) return;

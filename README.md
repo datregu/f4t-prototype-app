@@ -1,8 +1,8 @@
 # F4T Pub · F4T
 
-Prototipo de un bar cyberpunk compartido con avatares dibujados en Canvas. HTML, CSS y JavaScript, sin dependencias de ejecución ni compilación.
+Prototipo de un bar cyberpunk compartido con avatares dibujados en Canvas. HTML, CSS y JavaScript, sin compilación. La TV utiliza el reproductor oficial de YouTube, cargado al elegir un vídeo.
 
-Abre `index.html` en un navegador moderno. También puedes servir esta carpeta con `python3 -m http.server 8000` y visitar `http://localhost:8000`.
+Sirve esta carpeta con `python3 -m http.server 8000` y visita `http://localhost:8000`. También puedes abrir `index.html` para probar avatares y chat, pero la TV necesita una URL HTTP/HTTPS con origen válido.
 
 ## Controles
 
@@ -12,13 +12,13 @@ Abre `index.html` en un navegador moderno. También puedes servir esta carpeta c
 - Botón ↺ para volver al centro.
 - Campo de chat y Enter o «Decir» para mostrar una frase sobre tu avatar.
 
-El avatar permanece dentro de la zona despejada delante de la barra y adapta su dirección y animación al movimiento. Los gráficos se dibujan en el código; las fuentes de Google son opcionales y tienen alternativas locales.
+El avatar permanece dentro de la zona despejada delante de la barra y adapta su dirección y animación al movimiento. Los gráficos se dibujan en el código y se utilizan fuentes del sistema.
 
 ## Prueba dentro de Free4Talk
 
-Con el servidor local activo, abre una sala añadiendo `app-store-dev=true` a sus parámetros. En App Store → Add New App introduce el nombre «El salón», una descripción y el endpoint `http://localhost:8000` (sin `/index.html`). F4T añade automáticamente `/index.html` y `/icon.png`.
+Con el servidor local activo, abre una sala añadiendo `app-store-dev=true` a sus parámetros. En App Store → Add New App introduce el nombre «F4T Pub», una descripción y el endpoint `http://localhost:8000` (sin `/index.html`). F4T añade automáticamente `/index.html` y `/icon.png`.
 
-La app valida el origen y la ventana del padre y realiza la inicialización `READY` del protocolo después de registrar sus eventos. No reproduce audio.
+La app valida el origen y la ventana del padre y realiza la inicialización `READY` del protocolo después de registrar sus eventos. El audio de la TV se silencia al recibir `DISPLAY_MODE=MINIMIZED`.
 
 ## Avatares, nombres y conversación
 
@@ -36,7 +36,7 @@ El endpoint local sirve para pruebas desde este ordenador. La carga en F4T depen
 
 ## GitHub Pages
 
-1. Sube `index.html`, `style.css`, `app.js`, `free4talk.js`, `icon.png` y `.nojekyll` a la raíz del repositorio `datregu/f4t-prototype-app`. No subas el ZIP: extrae sus archivos primero.
+1. Sube `index.html`, `style.css`, `app.js`, `free4talk.js`, `jukebox.js`, `icon.png` y `.nojekyll` a la raíz del repositorio `datregu/f4t-prototype-app`. No subas el ZIP: extrae sus archivos primero.
 2. En Settings → Pages, elige Deploy from a branch, rama `main`, carpeta `/ (root)` y guarda. La disponibilidad de Pages en repositorios privados depende del plan de GitHub; la publicación oficial en F4T exige un repositorio público.
 3. Espera a que GitHub indique que la página está publicada y abre `https://datregu.github.io/f4t-prototype-app/`.
 4. En el modo desarrollador de F4T, añade la app con el endpoint `https://datregu.github.io/f4t-prototype-app`.
@@ -45,7 +45,7 @@ Los recursos usan rutas relativas, compatibles con el subdirectorio de GitHub Pa
 
 ### Prueba de carga de la versión del chat
 
-El endpoint `https://datregu.github.io/f4t-prototype-app/chat-v4` ofrece otra ruta de entrada para descartar que el navegador conserve el HTML anterior. Esta ruta también sirve la versión actual del bar; debe mostrar `v0.5` junto al nombre de la habitación y «Chat listo · v0.5» bajo el campo antes de enviar. El botón permanece deshabilitado hasta instalar los eventos de envío. Esta entrada utiliza los mismos JavaScript y CSS de la raíz, con rutas relativas y versión de recurso `v=5`.
+El endpoint `https://datregu.github.io/f4t-prototype-app/chat-v4` ofrece otra ruta de entrada para descartar que el navegador conserve el HTML anterior. Esta ruta también sirve la versión actual del bar; debe mostrar `v0.7` junto al nombre de la habitación y «Chat listo · v0.7» bajo el campo antes de enviar. El botón permanece deshabilitado hasta instalar los eventos de envío. Esta entrada utiliza los mismos JavaScript y CSS de la raíz, con rutas relativas y versión de recurso `v=7`.
 
 ## El bar
 
@@ -56,11 +56,32 @@ La entrada `https://datregu.github.io/f4t-prototype-app/bar/` muestra **F4T Pub*
 - La decoración está fuera de la zona de paso; no hay interacción con muebles.
 - El escenario se dibuja una vez y se reutiliza en cada fotograma. La lluvia se anima sobre el fondo y respeta la preferencia del sistema de reducir movimiento.
 - Los perfiles y sus nombres se muestran con texto claro sobre fondo oscuro, y los globos tienen fondo claro para facilitar la lectura.
-- No se utilizan imágenes, música ni sprites del juego de referencia. No se reproduce audio ni se añaden dependencias.
+- No se utilizan imágenes, música ni sprites del juego de referencia. La música y el vídeo se reproducen exclusivamente con el reproductor oficial de YouTube.
+
+## Jukebox y TV compartida
+
+1. Escribe una canción, artista o vídeo y pulsa **Buscar en YouTube**. La búsqueda se abre en una pestaña de YouTube; no hay búsqueda interna ni se necesita una clave API. El navegador o el iframe de F4T deben permitir abrir esa pestaña; también puedes copiar un enlace de una pestaña de YouTube que ya tengas abierta.
+2. Copia el enlace de un vídeo y pégalo en **Ponlo para todos**. Admite enlaces `watch`, `youtu.be`, `shorts`, `live` y `embed`, además de un ID de vídeo de 11 caracteres. Respeta las marcas de inicio `t` y `start`.
+3. Pulsa **Poner en la TV**. Cada participante reproduce su propia copia del mismo vídeo en la TV del pub. No se retransmite el audio ni se comparte una pantalla.
+4. Cada persona puede usar **Activar sonido**, volumen y **Sincronizarme**. El navegador puede bloquear el inicio automático con sonido y pedir una acción manual.
+
+La TV está sobre la pared del bar en pantallas grandes. En pantallas estrechas pasa debajo de la habitación para mantener el reproductor de YouTube visible, con un área de al menos 200 × 200 píxeles. La máquina junto a la barra lleva a los controles de la jukebox.
+
+### Estado compartido
+
+- Todos pueden pedir un vídeo, pausa, reproducción o reinicio. El OWNER valida las peticiones y envía el estado autorizado a la sesión.
+- El estado incluye ID del vídeo, posición, reproducción/pausa y una revisión creciente. Se rechazan estados enviados por invitados, revisiones anteriores y valores inválidos.
+- Durante la reproducción, el OWNER envía su posición cada tres segundos. Los invitados corrigen diferencias de más de dos segundos. Es una sincronización aproximada: el búfer, la conexión y los anuncios pueden causar diferencias.
+- Al entrar o recargar, un invitado solicita el estado actual al OWNER. Si el OWNER sale, no se inventa una transferencia de propiedad: el vídeo continúa localmente y se deshabilitan los controles compartidos hasta abrir una sesión nueva.
+- Los controles nativos de reproducción y pausa del OWNER también se comparten; las búsquedas de posición del OWNER se reflejan en la siguiente actualización. En invitados, usa los botones de la jukebox para cambiar la reproducción de todos.
+- Sonido y volumen son locales. La app silencia inmediatamente la TV al minimizarse y conserva la preferencia de sonido para la vista normal. No guarda selecciones ni volumen entre sesiones.
+- La API de YouTube solo se carga al elegir un vídeo. No se piden cuentas, registros ni claves a los participantes. Los vídeos que YouTube no permita insertar muestran un aviso para elegir otro.
+
+Referencias de integración: [IFrame Player API](https://developers.google.com/youtube/iframe_api_reference) y [parámetros y dimensiones del reproductor](https://developers.google.com/youtube/player_parameters).
 
 ## Verificación
 
-`node --check app.js` y `node --check free4talk.js` comprueban la sintaxis.
+`node --check app.js`, `node --check free4talk.js` y `node --check jukebox.js` comprueban la sintaxis.
 
 La prueba `tests/multiplayer.cjs` utiliza Playwright y Chromium para simular el padre de F4T con dos participantes y perfiles, dentro de iframes con `sandbox="allow-scripts allow-same-origin"` sin `allow-forms`. Comprueba envío con Enter y botón, nombres, sincronización, incorporación tras recarga, salida, texto literal, expiración del globo, teclado al escribir y vista móvil. No accede a salas ni cuentas reales.
 
@@ -70,6 +91,11 @@ Para ejecutarla con Playwright instalado en una carpeta temporal:
 npm install --prefix /tmp/f4t-browser-check --no-package-lock playwright
 NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/multiplayer.cjs
 APP_ENTRY=bar/index.html NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/multiplayer.cjs
+NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/jukebox.cjs
 ```
 
 Usa `/usr/bin/chromium` por defecto; puedes indicar otro ejecutable mediante `CHROME_PATH`. La comprobación final con dos personas dentro de una sala real de F4T sigue siendo necesaria.
+
+La prueba `tests/jukebox.cjs` simula la API oficial de YouTube y dos participantes. Comprueba búsqueda externa, validación de enlaces, selección por invitado, autoridad del OWNER, pausa, reinicio, volumen local, silencio al minimizar, recuperación tras recarga, bloqueo de autoplay, errores del proveedor y dimensiones de la TV. No reproduce audio ni contacta con YouTube.
+
+Se ha comprobado además la carga del reproductor real y la reproducción de un vídeo de prueba desde localhost. La integración con dos personas reales dentro de F4T debe verificarse en la sala.

@@ -56,7 +56,7 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
       }
       if (url.origin === appOrigin) {
         const name = url.pathname.replace('/f4t-prototype-app/', '');
-        if (!['index.html', 'chat-v4/index.html', 'bar/index.html', 'app.js', 'free4talk.js', 'style.css', 'icon.png'].includes(name)) return route.abort();
+        if (!['index.html', 'chat-v4/index.html', 'bar/index.html', 'app.js', 'free4talk.js', 'jukebox.js', 'style.css', 'icon.png'].includes(name)) return route.abort();
         const types = { '.js': 'application/javascript', '.css': 'text/css', '.html': 'text/html', '.png': 'image/png' };
         return route.fulfill({ contentType: types[path.extname(name)], body: await fs.readFile(path.join(root, name)) });
       }
@@ -68,7 +68,7 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     await alice.locator('.occupancy').getByText('2 visitantes').waitFor();
     await bob.locator('.occupancy').getByText('2 visitantes').waitFor();
     assert.equal(await alice.locator('#chat-send').isEnabled(), true, 'send enabled after handlers are installed');
-    await alice.locator('#chat-note').getByText('Chat listo · v0.5. Escribe y pulsa Enter o Decir.', {exact:true}).waitFor();
+    await alice.locator('#chat-note').getByText('Chat listo · v0.7. Escribe y pulsa Enter o Decir.', {exact:true}).waitFor();
     assert.equal(await alice.locator('.avatar-label').count(), 2);
     assert.equal(await bob.locator('.avatar-label').count(), 2);
     assert.equal(await alice.locator('.avatar-label iframe').count(), 2);

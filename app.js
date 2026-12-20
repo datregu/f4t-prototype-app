@@ -305,8 +305,8 @@
     rect(756, 310, 71, 7, '#96728f'); rect(788, 316, 6, 13, '#443b57');
     rect(771, 328, 39, 3, '#63506d');
     rect(779, 301, 6, 9, '#91c4c6'); rect(779, 304, 6, 4, '#e086a5');
-    // An old terminal beside the bar.
-    rect(84, 252, 43, 75, '#121222'); rect(88, 257, 35, 29, '#3a3455');
+    // A neon jukebox beside the bar.
+    rect(84, 252, 43, 75, '#28162f'); rect(88, 247, 35, 7, '#cd709f'); rect(91, 244, 29, 4, '#f4a2cc'); rect(88, 257, 35, 29, '#3a3455');
     rect(92, 261, 27, 21, '#133b46'); rect(96, 266, 18, 2, '#6fcec6');
     rect(96, 272, 12, 2, '#82aaab'); rect(88, 290, 35, 7, '#5d3e64');
     rect(93, 291, 5, 3, '#f17cb4'); rect(116, 291, 3, 3, '#81e2db');
@@ -479,7 +479,7 @@
     sendChat();
   });
   document.querySelector('#chat-send').disabled = false;
-  document.querySelector('#chat-note').textContent = 'Chat listo · v0.5. Escribe y pulsa Enter o Decir.';
+  document.querySelector('#chat-note').textContent = 'Chat listo · v0.7. Escribe y pulsa Enter o Decir.';
   requestAnimationFrame(frame);
   bridge.connect();
 })();

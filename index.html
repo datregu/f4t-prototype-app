@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#100c19" />
     <title>F4T Pub · F4T</title>
-    <link rel="stylesheet" href="./style.css?v=5" />
+    <link rel="stylesheet" href="./style.css?v=7" />
     <link rel="icon" type="image/png" href="./icon.png" />
-    <script src="./free4talk.js?v=5" defer></script>
-    <script src="./app.js?v=6" defer></script>
+    <script src="./free4talk.js?v=7" defer></script>
+    <script src="./app.js?v=7" defer></script>
+    <script src="./jukebox.js?v=7" defer></script>
   </head>
   <body>
     <main>
@@ -22,12 +23,22 @@
         <p>Un bar al final de la ciudad. Siempre queda sitio para una conversación.</p>
       </section>
       <section class="room-card" aria-label="Habitación interactiva">
-        <div class="room-toolbar"><div><span class="live-dot"></span><strong>F4T Pub</strong><span class="room-number">v0.5</span></div><span class="occupancy">1 visitante</span></div>
+        <div class="room-toolbar"><div><span class="live-dot"></span><strong>F4T Pub</strong><span class="room-number">v0.7</span></div><span class="occupancy">1 visitante</span></div>
         <div class="scene">
+          <div class="room-stage">
           <canvas id="room" width="960" height="600" tabindex="0" aria-label="Sala con tu avatar. Usa las flechas, WASD o haz clic para moverte."></canvas>
           <div id="avatar-labels" class="avatar-labels"></div>
           <div class="scene-label"><span>✦</span> DISTRITO 09 · 03:17 AM</div>
           <button id="reset" class="reset" type="button" title="Volver al centro" aria-label="Volver al centro">↺</button>
+          <button id="open-jukebox" class="jukebox-hotspot" type="button" title="Elegir música en la jukebox" aria-label="Elegir música en la jukebox">♫</button>
+          </div>
+          <section class="pub-tv" aria-label="Televisión compartida del pub">
+            <div class="tv-header"><span class="tv-brand">F4T TV</span><span id="tv-state">SIN SEÑAL</span></div>
+            <div class="tv-screen">
+              <div id="tv-empty" class="tv-empty"><span class="tv-symbol">▷</span><strong>Tu próxima canción<br />tiene sitio aquí.</strong><span>ELIGE UN VÍDEO EN LA JUKEBOX</span></div>
+              <div id="youtube-player"></div>
+            </div>
+          </section>
         </div>
         <div class="room-footer"><span><span class="you-dot"></span> Tú <span class="muted">· en el bar</span></span><span class="hint">Haz clic en el suelo para caminar <span>↗</span></span></div>
         <div id="chat-controls" class="chat-form" role="group" aria-label="Chat de la habitación">
@@ -36,7 +47,17 @@
           <input id="chat-input" name="message" maxlength="160" placeholder="Di algo. La noche es larga…" aria-describedby="chat-note" autocomplete="off" enterkeyhint="send" />
           <button id="chat-send" type="button" disabled>Decir <span aria-hidden="true">↵</span></button>
         </div>
-        <p id="chat-note" class="chat-note" role="status">Cargando chat v0.5…</p>
+        <p id="chat-note" class="chat-note" role="status">Cargando chat v0.7…</p>
+      </section>
+      <section id="jukebox" class="jukebox" aria-labelledby="jukebox-title">
+        <div class="jukebox-heading"><div><p class="eyebrow">LA BANDA SONORA DE LA NOCHE</p><h2 id="jukebox-title">Una canción para el pub.</h2></div><span class="jukebox-badge">♫ JUKEBOX / 01</span></div>
+        <div class="jukebox-inputs">
+          <div class="jukebox-field"><label for="youtube-search">01 / Encuentra un vídeo</label><div class="jukebox-row"><input id="youtube-search" type="search" maxlength="160" placeholder="Artista, canción o vídeo…" autocomplete="off" /><a id="youtube-search-link" class="pub-button secondary" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">Buscar en YouTube ↗</a></div><p>Se abre YouTube. Copia el enlace del vídeo que quieras compartir.</p></div>
+          <div class="jukebox-field"><label for="youtube-url">02 / Ponlo para todos</label><div class="jukebox-row"><input id="youtube-url" type="text" inputmode="url" maxlength="2048" placeholder="Pega un enlace de YouTube…" autocomplete="off" /><button id="youtube-load" class="pub-button" type="button">Poner en la TV ▷</button></div><p>Una TV, el mismo vídeo para quienes están en esta sesión de la app.</p></div>
+        </div>
+        <div class="jukebox-playing"><div class="current-track"><span>AHORA EN EL PUB</span><strong id="current-track">La TV espera tu selección.</strong></div><div class="playback-controls" role="group" aria-label="Reproducción compartida"><button id="media-play" class="pub-button secondary" type="button" disabled>Reproducir</button><button id="media-pause" class="pub-button secondary" type="button" disabled>Pausar</button><button id="media-restart" class="pub-button secondary" type="button" disabled>↺ Inicio</button></div></div>
+        <div class="jukebox-audio"><button id="media-sound" class="pub-button secondary" type="button">Activar sonido</button><label for="media-volume">Tu volumen</label><input id="media-volume" type="range" min="0" max="100" value="40" /><span id="volume-value">40%</span><button id="media-sync" class="sync-button" type="button" disabled>Sincronizarme ↻</button></div>
+        <p id="jukebox-status" class="jukebox-status" role="status">Busca en YouTube y pega el enlace. El navegador puede pedirte activar el sonido.</p>
       </section>
       <footer>
         <div class="keyboard-hint"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span><span class="muted">o las flechas para moverte</span></div>
