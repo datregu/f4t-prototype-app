@@ -64,7 +64,7 @@
     const scale=box.width/canvas.width;
     actionTrigger.style.left=`${player.x/12}%`;
     actionTrigger.style.top=`${(player.y-73)/8.5}%`;
-    actionTrigger.style.width=`${Math.max(24,Math.min(44,46*scale))}px`;
+    actionTrigger.style.width=`${Math.max(24,Math.min(52,52*scale))}px`;
     actionTrigger.style.height=`${Math.max(24,80*scale)}px`;
     // Keep the touch pad usable without covering the avatar's action target.
     const pad=touchControls.getBoundingClientRect();
@@ -676,7 +676,7 @@
     sendChat();
   });
   document.querySelector('#chat-send').disabled = false;
-  document.querySelector('#chat-note').textContent = 'Chat listo · v0.13. Escribe y pulsa Enter o Decir.';
+  document.querySelector('#chat-note').textContent = 'Chat listo · v0.14. Escribe y pulsa Enter o Decir.';
   if (!bridge.embedded) {actions.session({});seating.session({});}
   requestAnimationFrame(frame);
   bridge.connect();

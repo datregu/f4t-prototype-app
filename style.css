@@ -61,7 +61,7 @@ h1 { font-family: system-ui, sans-serif; font-weight: 500; font-size: clamp(25px
 .chat-form button span { margin-left: 10px; color: #f5b0d1; }
 .chat-note { margin: 0; padding: 0 23px 12px; background: #1b1424; color: #b29abc; font-size: 9px; line-height: 1.6; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-canvas { width: 100%; height: auto; display: block; cursor: crosshair; touch-action: none; image-rendering: pixelated; }
+canvas { width: 100%; height: auto; display: block; cursor: crosshair; touch-action: none; image-rendering: auto; }
 canvas:focus-visible { outline: 2px solid #88dcdb; outline-offset: -2px; }
 .scene-label { position: absolute; top: 17px; left: 20px; pointer-events: none; font-size: 8px; letter-spacing: 1.5px; color: #aa8ab2; z-index: 3; }
 .scene-label span { margin-right: 7px; color: #e68ebc; }
@@ -169,7 +169,7 @@ main.is-immersive { position: fixed; inset: 0; z-index: 100; max-width: none; wi
 .avatar-close { border: 1px solid #78547d; color: #f1cbe4; background: #35203e; width: 34px; height: 34px; font-size: 24px; cursor: pointer; }
 .avatar-editor-body { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; gap: 24px; padding: 22px 24px; overflow: auto; overscroll-behavior: contain; }
 .avatar-preview-panel { position: sticky; top: 0; border: 1px solid #5f446a; background: #171121; }
-#avatar-preview { width: 100%; height: auto; image-rendering: pixelated; cursor: default; }
+#avatar-preview { width: 100%; height: auto; image-rendering: auto; cursor: default; }
 .avatar-preview-controls { padding: 13px 10px; border-top: 1px solid #4d3355; }
 .avatar-preview-controls > p:first-child { font-size: 8px; letter-spacing: 2px; color: #acd7d2; margin: 0 0 12px; }
 .avatar-directions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }

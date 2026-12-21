@@ -13,6 +13,7 @@ La experiencia que buscamos: entrar, reconocer a tus amigos, sentarte con ellos 
 - [x] **Sentarse en taburetes y sofás.** Ocho plazas compartidas, aproximación, postura sentada y levantarse. Implementado en v0.12; pendiente la prueba manual con dos usuarios reales en F4T (OpenSpec `add-seating`, tarea 4.3).
 - [x] **Personalizar el avatar.** Pelo, ropa, piel y accesorios, con vista previa, guardado local y exportación/importación. Implementado como [UC-001 con SDD](specs/001-avatar-appearance/spec.md).
 - [x] **Saludar, bailar y ponerse ausente.** Menú sobre el propio avatar con clic, tacto y teclado; gestos compartidos y estados temporales, implementados en v0.13 mediante OpenSpec `avatar-action-menu`.
+- [x] **Estilo chibi original.** Cabeza grande, formas suaves, ropa por capas y catálogo compatible; UC-002 en v0.14 (`refresh-avatar-chibi-style`).
 - [ ] **Más gestos.** Añadir Aplaudir y «Quiero hablar», sin interrumpir la conversación por voz.
 
 ## Segunda prioridad: actividades compartidas

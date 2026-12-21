@@ -70,7 +70,7 @@ const harness = `<!doctype html><html><body style="margin:0;display:flex">
     await alice.locator('.occupancy').getByText('2 visitantes').waitFor();
     await bob.locator('.occupancy').getByText('2 visitantes').waitFor();
     assert.equal(await alice.locator('#chat-send').isEnabled(), true, 'send enabled after handlers are installed');
-    await alice.locator('#chat-note').getByText('Chat listo · v0.13. Escribe y pulsa Enter o Decir.', {exact:true}).waitFor();
+    await alice.locator('#chat-note').getByText('Chat listo · v0.14. Escribe y pulsa Enter o Decir.', {exact:true}).waitFor();
     assert.equal(await alice.locator('.avatar-label').count(), 2);
     assert.equal(await bob.locator('.avatar-label').count(), 2);
     assert.equal(await alice.locator('.avatar-label iframe').count(), 2);

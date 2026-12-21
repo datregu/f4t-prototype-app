@@ -85,7 +85,7 @@ async function until(check,message){
       const canvas=document.querySelector('#room');
       const x=parseFloat(label.style.left)/100*canvas.width;
       const y=parseFloat(label.style.top)/100*canvas.height+76;
-      return [...canvas.getContext('2d').getImageData(Math.round(x),Math.round(y)-47,1,1).data].slice(0,3).join(',');
+      return [...canvas.getContext('2d').getImageData(Math.round(x)-4,Math.round(y)-42,1,1).data].slice(0,3).join(',');
     },id);
   }
   try{
@@ -110,7 +110,7 @@ async function until(check,message){
     assert.equal(await alice.frame.evaluate(()=>localStorage.getItem('f4t-pub.avatar.v1')),null);
 
     await alice.frame.locator('#avatar-open').click();
-    for(const [field,value] of Object.entries({hair:'long',hairColor:'violet',skin:'deep',shirt:'neon',shirtColor:'cyan',outfit:'gothic-dress',shoes:'neon',glasses:'round',facialHair:'goatee'}))await choose(alice,field,value);
+    for(const [field,value] of Object.entries({hair:'long',hairColor:'violet',skin:'deep',shirt:'neon',shirtColor:'cyan',outfit:'gothic-dress',shoes:'neon',glasses:'thick',facialHair:'goatee'}))await choose(alice,field,value);
     assert.equal(await alice.frame.locator('#avatar-shirt-fields').isVisible(),false);
     await alice.frame.locator('[data-preview-direction="up"]').click();
     await alice.frame.locator('#avatar-walk').check();
@@ -120,7 +120,7 @@ async function until(check,message){
     await alice.frame.locator('#avatar-editor').waitFor({state:'hidden'});
     const saved=await current(alice);
     assert.deepEqual(await alice.frame.locator('.is-me').evaluate(el=>[el.style.left,el.style.top]),position,'saving does not move avatar');
-    assert.equal(saved.outfit,'gothic-dress');assert.equal(saved.hair,'long');assert.equal(saved.facialHair,'goatee');
+    assert.equal(saved.glasses,'thick');assert.equal(saved.outfit,'gothic-dress');assert.equal(saved.hair,'long');assert.equal(saved.facialHair,'goatee');
     assert.deepEqual(await alice.frame.evaluate(()=>JSON.parse(localStorage.getItem('f4t-pub.avatar.v1'))),saved);
     assert.deepEqual(await current(bob),bobOriginal,'other browser appearance unchanged');
     await until(async()=>await cheek(bob,'alice')==='102,69,54','remote drawing uses selected skin');

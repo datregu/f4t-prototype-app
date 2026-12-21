@@ -24,7 +24,7 @@
     glow.addColorStop(0,'#493149');glow.addColorStop(1,'#130f21');
     ctx.fillStyle=glow;ctx.fillRect(0,0,preview.width,preview.height);
     ctx.fillStyle='#755471';ctx.fillRect(35,247,170,1);
-    ctx.save();ctx.translate(120,236);ctx.scale(3,3);ctx.imageSmoothingEnabled=false;
+    ctx.save();ctx.translate(120,236);ctx.scale(3,3);ctx.imageSmoothingEnabled=true;
     design.draw(ctx,{x:0,y:0,direction,walking:walk.checked,step:time/80,appearance:draft},time);
     ctx.restore();
   }

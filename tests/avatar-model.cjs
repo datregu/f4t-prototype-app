@@ -8,7 +8,7 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../avatar.js'),'utf8'),{
 const avatar=window.PubAvatar;
 const plain=value=>JSON.parse(JSON.stringify(value));
 const chosen={...avatar.defaults,hair:'long',hairColor:'violet',skin:'deep',outfit:'gothic-dress',
-  shirt:'striped',shirtColor:'cyan',shoes:'neon',glasses:'round',facialHair:'goatee'};
+  shirt:'striped',shirtColor:'cyan',shoes:'neon',glasses:'thick',facialHair:'goatee'};
 
 assert.equal(avatar.options.hair.length,3);
 assert.equal(avatar.options.shirt.length,3);

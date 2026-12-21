@@ -148,6 +148,7 @@ async function until(check,message){
     assert.equal(await alice.frame.locator('#pub-app').getAttribute('data-view-mode'),'native');await alice.frame.locator('#fullscreen-toggle').click();
     // Mobile touch, resize while open and scroll keep all controls reachable.
     await alice.page.setViewportSize({width:390,height:844});
+    await alice.frame.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const box=await alice.frame.locator('#avatar-action-trigger').boundingBox();await alice.page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
     await alice.frame.locator('#avatar-action-menu').waitFor({state:'visible'});await bounds(alice);await alice.page.screenshot({path:'/tmp/f4t-actions-menu-mobile.png'});
     await alice.page.setViewportSize({width:760,height:480});await alice.page.waitForTimeout(100);await bounds(alice);

@@ -38,7 +38,7 @@ El endpoint local sirve para pruebas desde este ordenador. La carga en F4T depen
 
 ## GitHub Pages
 
-1. Sube `index.html`, `style.css`, `app.js`, `avatar.js`, `appearance.js`, `free4talk.js`, `jukebox.js`, `fullscreen.js`, `icon.png` y `.nojekyll` a la raíz del repositorio `datregu/f4t-prototype-app`. No subas el ZIP: extrae sus archivos primero.
+1. Sube `index.html`, `style.css`, `app.js`, `avatar.js`, `appearance.js`, `seating.js`, `avatar-actions.js`, `free4talk.js`, `jukebox.js`, `fullscreen.js`, `icon.png` y `.nojekyll` a la raíz del repositorio `datregu/f4t-prototype-app`. No subas el ZIP: extrae sus archivos primero.
 2. En Settings → Pages, elige Deploy from a branch, rama `main`, carpeta `/ (root)` y guarda. La disponibilidad de Pages en repositorios privados depende del plan de GitHub; la publicación oficial en F4T exige un repositorio público.
 3. Espera a que GitHub indique que la página está publicada y abre `https://datregu.github.io/f4t-prototype-app/`.
 4. En el modo desarrollador de F4T, añade la app con el endpoint `https://datregu.github.io/f4t-prototype-app`.
@@ -47,7 +47,7 @@ Los recursos usan rutas relativas, compatibles con el subdirectorio de GitHub Pa
 
 ### Prueba de carga de la versión del chat
 
-El endpoint `https://datregu.github.io/f4t-prototype-app/chat-v4` ofrece otra ruta de entrada para descartar que el navegador conserve el HTML anterior. Esta ruta también sirve la versión actual del bar; debe mostrar `v0.13` junto al nombre de la habitación y «Chat listo · v0.13» bajo el campo antes de enviar. El botón permanece deshabilitado hasta instalar los eventos de envío. Esta entrada utiliza los mismos JavaScript y CSS de la raíz, con rutas relativas y versión de recurso `v=13`.
+El endpoint `https://datregu.github.io/f4t-prototype-app/chat-v4` ofrece otra ruta de entrada para descartar que el navegador conserve el HTML anterior. Esta ruta también sirve la versión actual del bar; debe mostrar `v0.14` junto al nombre de la habitación y «Chat listo · v0.14» bajo el campo antes de enviar. El botón permanece deshabilitado hasta instalar los eventos de envío. Esta entrada utiliza los mismos JavaScript y CSS de la raíz, con rutas relativas y versión de recurso `v=14`.
 
 ## El bar
 
@@ -166,3 +166,16 @@ El saludo dura tres segundos y admite una activación por segundo. Bailar inicia
 Los estados se comparten solo entre participantes de la app; un nuevo participante recibe baile y ausencia vigentes sin repetir saludos pasados. Recargar inicia tus acciones desactivadas; no se guardan en el navegador ni en los códigos de aspecto. Los mensajes `AVATAR_ACTION_HELLO` y `AVATAR_ACTION_STATE` usan el remitente, revisiones e intercambio correlacionado para descartar duplicados y estados antiguos. No dependen del OWNER para los gestos individuales. Con movimiento reducido se muestran indicadores estáticos equivalentes.
 
 Pruebas de acciones: `node tests/avatar-actions-model.cjs`, `NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/avatar-actions.cjs` y `NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/avatar-actions-render.cjs`. La integración usa tres navegadores independientes y un padre F4T simulado; las capturas y resultados se encuentran en `openspec/changes/avatar-action-menu/verification.md`. La prueba real en la sala queda para después de publicar v0.13.
+
+
+## Estilo chibi · UC-002
+
+Desde v0.14, los avatares usan ilustración vectorial original de F4T Pub: cabeza grande, ojos expresivos, curvas suaves y prendas por capas con detalles de neón. El estilo homenajea la estética de mundos sociales clásicos, sin reutilizar imágenes, sprites, logotipos o ropa de Ameba Pico. Se sustituye el dibujo anterior en la sala y en la vista previa; no hay que volver a guardar el aspecto.
+
+Se conservan los tres peinados, las tres camisetas y sus colores, tonos de piel y pelo, vestido gótico, zapatillas, gafas, barba y perilla. Frente, espalda y perfiles siguen funcionando al caminar, sentarse, saludar y bailar. Las formas se dibujan mediante curvas de Canvas 2D y comparten el renderer del editor; la zona pulsable se amplía al nuevo contorno sin cambiar el tamaño lógico del mundo ni la ocupación de los asientos.
+
+Los aspectos anteriores mantienen el esquema `version:1`, la clave `f4t-pub.avatar.v1`, los códigos `F4TPUB1:` y el protocolo de apariencia. No se migran ni se borran preferencias. Es necesario recargar la app para que cada participante cargue el nuevo dibujo.
+
+El caso de uso y sus criterios están en [la especificación UC-002](openspec/changes/refresh-avatar-chibi-style/specs/avatar-visual-style/spec.md), con [diseño](openspec/changes/refresh-avatar-chibi-style/design.md), [tareas](openspec/changes/refresh-avatar-chibi-style/tasks.md) y [verificación](openspec/changes/refresh-avatar-chibi-style/verification.md). `NODE_PATH=/tmp/f4t-browser-check/node_modules node tests/avatar-style.cjs` verifica las opciones, direcciones, poses, suavizado y compatibilidad y genera las láminas visuales.
+
+Las gafas incluyen la opción **De pasta**, con montura negra gruesa y patillas a juego, combinable con el resto del catálogo. Se guarda y comparte como las demás opciones de aspecto.
